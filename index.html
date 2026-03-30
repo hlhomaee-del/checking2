@@ -1,0 +1,1445 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CBCS Patient Responsibility — Mastery Lab Part 2</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=Lora:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+
+/* ── ROOT TOKENS ── */
+:root {
+  --bg: #F5F4F0;
+  --card: #FFFFFF;
+  --ink: #1B1B2E;
+  --ink2: #3D3D5C;
+  --muted: #7B7B9A;
+  --border: #E4E3F0;
+
+  /* Palette */
+  --teal:  #0D7377; --teal-l: #D4F1F4; --teal-t: #063537;
+  --coral: #E05263; --coral-l: #FDEEF0; --coral-t: #6B0F1A;
+  --amber: #D4810A; --amber-l: #FEF3DC; --amber-t: #6B3E00;
+  --sage:  #3A7D44; --sage-l:  #DDF0E1; --sage-t:  #1A3D20;
+  --plum:  #6B3FA0; --plum-l:  #EFE6FA; --plum-t:  #310F6B;
+  --sky:   #1A6BB5; --sky-l:   #DCF0FF; --sky-t:   #0A2E50;
+  --rose:  #C0392B; --rose-l:  #FAE5E3; --rose-t:  #5C0F08;
+
+  --sh:  0 2px 12px rgba(27,27,46,.07);
+  --sh2: 0 6px 28px rgba(27,27,46,.12);
+  --sh3: 0 16px 56px rgba(27,27,46,.18);
+
+  --r:  16px;
+  --rs: 10px;
+  --rl: 24px;
+
+  --f:  'Plus Jakarta Sans', sans-serif;
+  --fd: 'Fraunces', serif;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+button { font-family: var(--f); -webkit-appearance: none; appearance: none; }
+body {
+  font-family: var(--f);
+  background: var(--bg);
+  color: var(--ink);
+  font-size: 15px;
+  line-height: 1.65;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* ── TOPBAR ── */
+.topbar {
+  background: linear-gradient(135deg, #0D7377 0%, #1A6BB5 60%, #6B3FA0 100%);
+  color: #fff;
+  position: sticky;
+  top: 0;
+  z-index: 200;
+  box-shadow: var(--sh3);
+}
+.tb-inner {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 10px 20px 0;
+}
+.tb-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.tb-title {
+  font-family: var(--fd);
+  font-size: 1rem;
+  font-weight: 700;
+  color: #fff;
+  line-height: 1.25;
+}
+.tb-title span { color: #A8ECC8; font-style: italic; }
+.tb-badge {
+  background: rgba(255,255,255,.18);
+  border-radius: 20px;
+  padding: 3px 12px;
+  font-size: .68rem;
+  font-weight: 700;
+  color: #fff;
+}
+.tb-score-wrap {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.tb-score {
+  background: rgba(255,255,255,.15);
+  border-radius: 20px;
+  padding: 4px 14px;
+  font-size: .72rem;
+  font-weight: 700;
+  color: #fff;
+}
+.tb-score b { color: #FFE082; font-size: .9rem; }
+
+/* tab nav */
+.tab-nav { overflow-x: auto; scrollbar-width: none; }
+.tab-nav::-webkit-scrollbar { display: none; }
+.tab-row { display: flex; gap: 2px; padding-top: 2px; }
+.ntab {
+  background: rgba(255,255,255,.10);
+  border: none;
+  color: rgba(255,255,255,.75);
+  padding: 8px 14px;
+  cursor: pointer;
+  font-size: .67rem;
+  font-weight: 700;
+  white-space: nowrap;
+  border-radius: 9px 9px 0 0;
+  font-family: var(--f);
+  transition: all .2s;
+  letter-spacing: .01em;
+}
+.ntab:hover { background: rgba(255,255,255,.22); color: #fff; }
+.ntab.on { background: var(--bg); color: var(--ink); font-weight: 800; }
+
+/* ── PAGE / PANELS ── */
+.page { max-width: 1080px; margin: 0 auto; padding: 28px 20px 80px; }
+.panel { display: none; animation: fadeUp .3s ease; }
+.panel.on { display: block; }
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ── HERO ── */
+.hero {
+  border-radius: var(--rl);
+  padding: 36px 32px;
+  color: #fff;
+  margin-bottom: 24px;
+  position: relative;
+  overflow: hidden;
+}
+.hero-main { background: linear-gradient(135deg, #0D7377, #1A6BB5 55%, #6B3FA0); }
+.hero-label {
+  font-size: .67rem;
+  font-weight: 700;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  opacity: .78;
+  margin-bottom: 6px;
+}
+.hero-h {
+  font-family: var(--fd);
+  font-size: 1.75rem;
+  font-weight: 900;
+  line-height: 1.18;
+  margin-bottom: 10px;
+}
+.hero-h em { font-style: italic; color: #A8ECC8; }
+.hero-p { font-size: .88rem; opacity: .9; max-width: 540px; line-height: 1.65; }
+.hero-btns { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 18px; }
+
+/* ── SECTION HEADS ── */
+.eyebrow {
+  font-size: .67rem; font-weight: 800;
+  letter-spacing: .12em; text-transform: uppercase;
+  color: var(--teal); margin-bottom: 3px;
+}
+h2.sh {
+  font-family: var(--fd);
+  font-size: 1.35rem;
+  color: var(--ink);
+  margin-bottom: 5px;
+  line-height: 1.3;
+}
+p.sp { font-size: .84rem; color: var(--ink2); margin-bottom: 16px; line-height: 1.65; }
+.divider {
+  height: 2px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, var(--teal-l), var(--plum-l), var(--coral-l));
+  margin: 22px 0;
+}
+
+/* ── DIRECTION BOX ── */
+.dir {
+  background: var(--teal-l);
+  border-left: 5px solid var(--teal);
+  border-radius: var(--r);
+  padding: 14px 18px;
+  margin-bottom: 18px;
+}
+.dir h3 { color: var(--teal-t); font-size: .87rem; font-weight: 800; margin-bottom: 6px; }
+.dir ul { list-style: none; padding: 0; }
+.dir li {
+  font-size: .8rem; color: var(--teal-t);
+  padding: 2px 0 2px 16px; position: relative;
+}
+.dir li::before { content: "▸"; position: absolute; left: 0; color: var(--teal); font-size: .7rem; top: 5px; }
+
+/* ── CONCEPT CARD ── */
+.concept {
+  background: var(--card);
+  border-radius: var(--r);
+  box-shadow: var(--sh);
+  padding: 20px 22px;
+  margin-bottom: 12px;
+}
+.concept.c-teal  { border-left: 5px solid var(--teal); }
+.concept.c-coral { border-left: 5px solid var(--coral); }
+.concept.c-amber { border-left: 5px solid var(--amber); }
+.concept.c-sage  { border-left: 5px solid var(--sage); }
+.concept.c-plum  { border-left: 5px solid var(--plum); }
+.concept.c-sky   { border-left: 5px solid var(--sky); }
+.concept.c-rose  { border-left: 5px solid var(--rose); }
+.clbl { font-size: .61rem; font-weight: 800; text-transform: uppercase; letter-spacing: .1em; display: block; margin-bottom: 5px; }
+.concept.c-teal  .clbl { color: var(--teal-t); }
+.concept.c-coral .clbl { color: var(--coral-t); }
+.concept.c-amber .clbl { color: var(--amber-t); }
+.concept.c-sage  .clbl { color: var(--sage-t); }
+.concept.c-plum  .clbl { color: var(--plum-t); }
+.concept.c-sky   .clbl { color: var(--sky-t); }
+.concept.c-rose  .clbl { color: var(--rose-t); }
+.concept h3 { font-size: .95rem; font-weight: 800; color: var(--ink); margin-bottom: 7px; }
+.concept p, .concept li { font-size: .82rem; line-height: 1.7; color: var(--ink2); }
+.concept ul { padding-left: 15px; margin-top: 5px; }
+.concept li { margin-bottom: 3px; }
+.concept strong { color: var(--ink); }
+
+/* ── CHECK-IN WRAPPER ── */
+.ci-wrap {
+  background: linear-gradient(135deg, #EFE6FA, #DCF0FF);
+  border-radius: var(--r);
+  padding: 16px 18px;
+  margin: 10px 0 20px;
+}
+.ci-lbl {
+  font-size: .62rem; font-weight: 800; text-transform: uppercase;
+  letter-spacing: .1em; color: var(--plum-t);
+  display: flex; align-items: center; gap: 5px; margin-bottom: 10px;
+}
+.ci-lbl::before { content: '★'; color: var(--plum); font-size: .85rem; }
+
+/* ── QUIZ BLOCK ── */
+.qblock {
+  background: var(--card);
+  border-radius: var(--r);
+  box-shadow: var(--sh);
+  padding: 18px 20px;
+  margin-bottom: 12px;
+}
+.qblock.inline { background: transparent; box-shadow: none; padding: 0; margin-bottom: 0; }
+.qmeta {
+  font-size: .61rem; font-weight: 800; text-transform: uppercase;
+  letter-spacing: .08em; color: var(--plum);
+  margin-bottom: 5px; display: flex; align-items: center; gap: 6px;
+}
+.qpts {
+  background: var(--plum-l); color: var(--plum-t);
+  border-radius: 10px; padding: 1px 8px; font-size: .64rem; font-weight: 800;
+}
+.qtxt {
+  font-size: .9rem; font-weight: 700; color: var(--ink);
+  line-height: 1.5; margin-bottom: 12px;
+}
+.qopts { display: flex; flex-direction: column; gap: 7px; }
+.opt {
+  background: #F8F7FD;
+  border: 2px solid var(--border);
+  border-radius: var(--rs);
+  padding: 10px 14px;
+  cursor: pointer;
+  font-size: .82rem;
+  font-family: var(--f);
+  text-align: left;
+  color: var(--ink);
+  line-height: 1.4;
+  font-weight: 600;
+  transition: background .15s, border-color .15s, color .15s;
+  -webkit-appearance: none;
+  appearance: none;
+  -webkit-font-smoothing: antialiased;
+}
+.opt:hover:not([disabled]):not(.ans-ok):not(.ans-no) {
+  background: var(--teal-l);
+  border-color: var(--teal);
+  color: var(--teal-t);
+}
+.ans-ok {
+  background: var(--sage-l) !important;
+  border-color: var(--sage) !important;
+  color: var(--sage-t) !important;
+  font-weight: 800 !important;
+  cursor: default !important;
+}
+.ans-no {
+  background: var(--rose-l) !important;
+  border-color: var(--rose) !important;
+  color: var(--rose-t) !important;
+  cursor: default !important;
+}
+.opt[disabled]:not(.ans-ok):not(.ans-no) {
+  background: #F2F1F8;
+  color: var(--muted);
+  border-color: var(--border);
+  cursor: default;
+}
+
+/* ── RATIONALE ── */
+.rat { display: none; margin-top: 12px; border-radius: var(--rs); overflow: hidden; }
+.rat.show { display: block; animation: fadeUp .3s; }
+.rat-h {
+  padding: 9px 14px;
+  font-size: .69rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: .07em;
+  color: #fff;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.rh-ok { background: #2D6A4F; }
+.rh-no { background: #9B2226; }
+.rat-b {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-top: none;
+  padding: 12px 14px;
+  font-size: .8rem;
+  line-height: 1.65;
+  color: var(--ink2);
+}
+.rat-clue {
+  background: var(--teal-l);
+  border: 1px solid var(--teal);
+  border-radius: var(--rs);
+  padding: 6px 10px;
+  margin-top: 7px;
+  font-size: .75rem;
+  color: var(--teal-t);
+  font-weight: 700;
+}
+.rat-trap {
+  background: var(--amber-l);
+  border: 1px solid var(--amber);
+  border-radius: var(--rs);
+  padding: 6px 10px;
+  margin-top: 7px;
+  font-size: .75rem;
+  color: var(--amber-t);
+  font-weight: 700;
+}
+
+/* ── TRUE/FALSE ── */
+.tf-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(255px,1fr)); gap: 10px; margin: 8px 0; }
+.tf-card {
+  background: var(--card);
+  border-radius: var(--r);
+  box-shadow: var(--sh);
+  padding: 14px 16px;
+  border: 1px solid var(--border);
+}
+.tf-stmt { font-size: .83rem; font-weight: 700; color: var(--ink); margin-bottom: 9px; line-height: 1.45; }
+.tf-row { display: flex; gap: 7px; }
+.tf-btn {
+  flex: 1; padding: 8px; border: 2px solid var(--border);
+  border-radius: var(--rs); cursor: pointer;
+  font-size: .79rem; font-weight: 800; font-family: var(--f);
+  background: var(--card); color: var(--ink2); transition: all .18s;
+}
+.tf-btn:hover:not([disabled]) { border-color: var(--teal); color: var(--teal-t); }
+.tf-ok { background: var(--sage-l) !important; border-color: var(--sage) !important; color: var(--sage-t) !important; }
+.tf-no { background: var(--rose-l) !important; border-color: var(--rose) !important; color: var(--rose-t) !important; }
+.tf-btn[disabled] { cursor: default; }
+.tf-exp {
+  font-size: .77rem; color: var(--ink2); margin-top: 7px;
+  padding: 7px 10px; background: var(--bg);
+  border: 1px solid var(--border); border-radius: var(--rs);
+  display: none; line-height: 1.5;
+}
+.tf-exp.show { display: block; }
+
+/* ── SCENARIO BOX ── */
+.scenario {
+  background: linear-gradient(135deg, #FFF8E1, #FEF3DC);
+  border: 2px solid #D4810A;
+  border-radius: var(--r);
+  padding: 14px 18px;
+  margin: 12px 0;
+}
+.sc-lbl { font-size: .62rem; font-weight: 800; text-transform: uppercase; letter-spacing: .1em; color: var(--amber-t); margin-bottom: 4px; }
+.sc-text { font-size: .85rem; color: #3D2600; line-height: 1.6; }
+
+/* ── SORT / CLASSIFY ── */
+.classify-item {
+  background: var(--card);
+  border-radius: var(--r);
+  box-shadow: var(--sh);
+  padding: 15px 18px;
+  margin-bottom: 10px;
+  border: 1px solid var(--border);
+}
+.classify-stmt { font-size: .85rem; font-weight: 700; color: var(--ink); margin-bottom: 10px; font-style: italic; }
+.classify-opts { display: flex; flex-wrap: wrap; gap: 7px; }
+.ctag {
+  padding: 6px 14px;
+  border: 2px solid var(--border);
+  border-radius: 20px;
+  font-size: .74rem;
+  font-weight: 700;
+  cursor: pointer;
+  font-family: var(--f);
+  background: var(--card);
+  color: var(--ink2);
+  transition: all .18s;
+}
+.ctag:hover:not([disabled]) { transform: translateY(-1px); box-shadow: var(--sh); }
+.ctag.cat-eli   { border-color: var(--teal);  background: var(--teal-l);  color: var(--teal-t); }
+.ctag.cat-ben   { border-color: var(--sky);   background: var(--sky-l);   color: var(--sky-t); }
+.ctag.cat-auth  { border-color: var(--amber); background: var(--amber-l); color: var(--amber-t); }
+.ctag.cat-cob   { border-color: var(--plum);  background: var(--plum-l);  color: var(--plum-t); }
+.ctag.cat-pat   { border-color: var(--coral); background: var(--coral-l); color: var(--coral-t); }
+.ctag.cat-ok    { border-color: var(--sage);  background: var(--sage-l);  color: var(--sage-t); cursor: default; }
+.ctag.cat-wrong { border-color: var(--rose);  background: var(--rose-l);  color: var(--rose-t); cursor: default; }
+.ctag[disabled] { cursor: default; opacity: .65; }
+.classify-feed { display: none; margin-top: 9px; font-size: .8rem; line-height: 1.55; padding: 8px 11px; border-radius: var(--rs); }
+.classify-feed.show { display: block; }
+.feed-ok { background: var(--sage-l); color: var(--sage-t); border: 1px solid var(--sage); }
+.feed-no { background: var(--rose-l); color: var(--rose-t); border: 1px solid var(--rose); }
+
+/* ── DENIAL CHAIN ── */
+.chain-step {
+  background: var(--card);
+  border-radius: var(--r);
+  box-shadow: var(--sh);
+  padding: 16px 18px;
+  margin-bottom: 10px;
+  border-left: 5px solid var(--border);
+  transition: border-color .3s;
+}
+.chain-step.step-active { border-left-color: var(--teal); }
+.chain-step.step-done   { border-left-color: var(--sage); }
+.chain-step.step-miss   { border-left-color: var(--rose); }
+.step-num { font-size: .62rem; font-weight: 800; text-transform: uppercase; letter-spacing: .1em; color: var(--muted); margin-bottom: 4px; }
+.step-title { font-size: .9rem; font-weight: 800; color: var(--ink); margin-bottom: 4px; }
+.step-desc { font-size: .8rem; color: var(--ink2); }
+.step-q { margin-top: 10px; }
+
+/* ── BUTTONS ── */
+.btn {
+  border: none; border-radius: var(--rs); padding: 10px 22px;
+  font-size: .82rem; font-weight: 800; cursor: pointer;
+  font-family: var(--f); transition: all .2s; letter-spacing: .02em;
+  -webkit-appearance: none; appearance: none;
+}
+.btn-teal  { background: var(--teal);  color: #fff; border: 2px solid var(--teal-t); }
+.btn-teal:hover  { background: var(--teal-t); transform: translateY(-1px); }
+.btn-plum  { background: var(--plum);  color: #fff; border: 2px solid var(--plum-t); }
+.btn-plum:hover  { background: var(--plum-t); }
+.btn-coral { background: var(--coral); color: #fff; border: 2px solid var(--coral-t); }
+.btn-coral:hover { background: var(--coral-t); }
+.btn-sage  { background: var(--sage);  color: #fff; border: 2px solid var(--sage-t); }
+.btn-ghost { background: var(--card);  color: var(--ink2); border: 2px solid var(--border); }
+.btn-ghost:hover { border-color: var(--teal); color: var(--teal-t); }
+.btn-lg { padding: 13px 30px; font-size: .9rem; }
+.btn-sm { padding: 6px 14px; font-size: .73rem; }
+
+/* ── TABLE ── */
+.tbl { width: 100%; border-collapse: collapse; font-size: .8rem; border-radius: var(--r); overflow: hidden; box-shadow: var(--sh); }
+.tbl th { background: var(--teal); color: #fff; padding: 9px 13px; text-align: left; font-weight: 800; }
+.tbl td { padding: 8px 13px; border-bottom: 1px solid var(--border); vertical-align: top; color: var(--ink2); }
+.tbl tr:nth-child(even) td { background: #F9F8FE; }
+.tbl tr:hover td { background: var(--teal-l); }
+.tbl-good { color: var(--sage); font-weight: 700; }
+.tbl-warn { color: var(--amber); font-weight: 700; }
+.tbl-bad  { color: var(--rose); font-weight: 700; }
+
+/* ── PROGRESS ── */
+.prog-bar-wrap { background: var(--border); border-radius: 20px; height: 8px; overflow: hidden; margin: 6px 0; }
+.prog-fill { height: 100%; border-radius: 20px; background: linear-gradient(90deg, var(--teal), var(--plum)); transition: width .5s ease; }
+
+/* ── ACCORDION ── */
+.acc { border: 1px solid var(--border); border-radius: var(--r); overflow: hidden; margin-bottom: 9px; }
+.acc-hdr {
+  background: var(--card); padding: 13px 17px; cursor: pointer;
+  display: flex; justify-content: space-between; align-items: center;
+  font-weight: 800; font-size: .84rem; border: none; width: 100%;
+  text-align: left; font-family: var(--f); color: var(--ink); transition: background .2s;
+}
+.acc-hdr:hover { background: var(--bg); }
+.acc-hdr.open  { background: var(--teal-l); color: var(--teal-t); }
+.acc-arr { transition: transform .3s; font-size: .74rem; }
+.acc-hdr.open .acc-arr { transform: rotate(180deg); }
+.acc-body { display: none; padding: 14px 17px; background: var(--card); border-top: 1px solid var(--border); font-size: .82rem; line-height: 1.7; color: var(--ink2); }
+.acc-body.open { display: block; }
+
+/* ── HOVER GLOSS ── */
+.gl {
+  border-bottom: 2px dotted var(--teal);
+  color: var(--teal-t);
+  font-weight: 700;
+  cursor: help;
+  position: relative;
+}
+.gl:hover::after {
+  content: attr(data-def);
+  position: absolute;
+  bottom: calc(100% + 6px);
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--ink);
+  color: #fff;
+  padding: 7px 12px;
+  border-radius: 9px;
+  font-size: .72rem;
+  white-space: normal;
+  min-width: 180px;
+  max-width: 260px;
+  z-index: 50;
+  font-weight: 600;
+  line-height: 1.5;
+  box-shadow: var(--sh3);
+  pointer-events: none;
+  font-style: normal;
+  border-bottom: none;
+}
+
+/* ── CONCEPT CARD GRID ── */
+.card-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(195px,1fr)); gap: 11px; margin: 12px 0; }
+.ccard {
+  background: var(--card);
+  border-radius: var(--r);
+  box-shadow: var(--sh);
+  padding: 17px;
+  cursor: pointer;
+  transition: all .22s;
+  border-top: 4px solid transparent;
+}
+.ccard:hover { transform: translateY(-3px); box-shadow: var(--sh2); }
+.ccard.cc-teal  { border-top-color: var(--teal); }
+.ccard.cc-coral { border-top-color: var(--coral); }
+.ccard.cc-amber { border-top-color: var(--amber); }
+.ccard.cc-plum  { border-top-color: var(--plum); }
+.ccard.cc-sky   { border-top-color: var(--sky); }
+.ccard.cc-sage  { border-top-color: var(--sage); }
+.ccard-icon { font-size: 1.8rem; margin-bottom: 6px; }
+.ccard h3 { font-size: .87rem; font-weight: 800; color: var(--ink); margin-bottom: 5px; }
+.ccard p { font-size: .76rem; color: var(--ink2); line-height: 1.5; }
+.ccard-body { display: none; margin-top: 9px; padding-top: 9px; border-top: 1px solid var(--border); font-size: .77rem; color: var(--ink2); line-height: 1.55; }
+.ccard.expanded .ccard-body { display: block; }
+
+/* ── NOTIF TOAST ── */
+#notif {
+  position: fixed; top: 80px; right: 18px;
+  background: var(--sage); color: #fff;
+  border-radius: var(--rs); padding: 10px 16px;
+  font-size: .8rem; font-weight: 800;
+  box-shadow: var(--sh3); z-index: 9999;
+  border: 2px solid var(--sage-t);
+  transform: translateX(160%); transition: transform .28s;
+  pointer-events: none;
+}
+#notif.show { transform: translateX(0); }
+#notif.bad  { background: var(--rose); border-color: var(--rose-t); }
+
+/* ── STUDENT ENTRY ── */
+.entry-card {
+  background: var(--card);
+  border-radius: var(--rl);
+  box-shadow: var(--sh2);
+  padding: 30px 32px;
+  max-width: 560px;
+  margin: 0 auto;
+}
+.entry-card h3 { font-family: var(--fd); font-size: 1.25rem; margin-bottom: 16px; }
+.form-group { margin-bottom: 14px; }
+.form-group label { display: block; font-size: .78rem; font-weight: 700; color: var(--ink2); margin-bottom: 5px; }
+.form-input {
+  width: 100%;
+  border: 2px solid var(--border);
+  border-radius: var(--rs);
+  padding: 10px 14px;
+  font-size: .85rem;
+  font-family: var(--f);
+  color: var(--ink);
+  background: var(--bg);
+  transition: border-color .2s;
+}
+.form-input:focus { outline: none; border-color: var(--teal); }
+.entry-hint { font-size: .76rem; color: var(--muted); margin-top: 6px; }
+
+/* ── WHO PAYS FIRST GAME ── */
+.wpf-case {
+  background: var(--card);
+  border-radius: var(--r);
+  box-shadow: var(--sh);
+  padding: 18px 20px;
+  margin-bottom: 14px;
+  border: 1px solid var(--border);
+}
+.wpf-scenario { font-size: .85rem; font-weight: 700; color: var(--ink); margin-bottom: 4px; }
+.wpf-detail { font-size: .79rem; color: var(--ink2); margin-bottom: 12px; line-height: 1.55; }
+.wpf-choices { display: flex; flex-wrap: wrap; gap: 7px; }
+.wpf-choice {
+  padding: 7px 16px;
+  border: 2px solid var(--border);
+  border-radius: 20px;
+  font-size: .78rem;
+  font-weight: 700;
+  cursor: pointer;
+  font-family: var(--f);
+  background: var(--card);
+  color: var(--ink2);
+  transition: all .18s;
+}
+.wpf-choice:hover:not([disabled]) { border-color: var(--teal); color: var(--teal-t); transform: translateY(-1px); }
+.wpf-choice.wpf-ok { background: var(--sage-l); border-color: var(--sage); color: var(--sage-t); cursor: default; }
+.wpf-choice.wpf-no { background: var(--rose-l); border-color: var(--rose); color: var(--rose-t); cursor: default; }
+.wpf-choice[disabled] { cursor: default; }
+.wpf-feed { display: none; margin-top: 10px; font-size: .8rem; padding: 8px 11px; border-radius: var(--rs); line-height: 1.55; }
+.wpf-feed.show { display: block; }
+
+/* ── SCOREBOARD ── */
+.scoreboard {
+  background: linear-gradient(135deg, #0D7377, #1A6BB5 55%, #6B3FA0);
+  border-radius: var(--rl);
+  padding: 36px 32px;
+  color: #fff;
+  text-align: center;
+}
+.score-big { font-family: var(--fd); font-size: 4rem; font-weight: 900; line-height: 1; margin: 14px 0; }
+.score-grade { font-size: 1.15rem; font-weight: 800; margin-bottom: 6px; }
+.score-name { font-size: 1rem; opacity: .88; }
+.score-email { font-size: .82rem; opacity: .72; margin-bottom: 18px; }
+.score-detail { display: flex; flex-wrap: wrap; gap: 14px; justify-content: center; margin: 18px 0; }
+.sd-item {
+  background: rgba(255,255,255,.15);
+  border-radius: var(--rs);
+  padding: 10px 18px;
+  text-align: center;
+}
+.sd-val { font-family: var(--fd); font-size: 1.6rem; font-weight: 900; }
+.sd-lbl { font-size: .67rem; opacity: .8; text-transform: uppercase; letter-spacing: .08em; }
+.credit-box {
+  background: rgba(255,255,255,.12);
+  border-radius: var(--rs);
+  padding: 10px 16px;
+  margin-top: 18px;
+  font-size: .79rem;
+  opacity: .88;
+}
+
+/* ── PROGRESS BAR SECTIONS ── */
+.section-prog { display: flex; flex-direction: column; gap: 8px; margin: 14px 0; }
+.sp-row { display: flex; align-items: center; gap: 10px; }
+.sp-lbl { font-size: .73rem; font-weight: 700; color: var(--ink2); min-width: 160px; }
+.sp-bar { flex: 1; height: 7px; background: var(--border); border-radius: 20px; overflow: hidden; }
+.sp-fill { height: 100%; border-radius: 20px; background: linear-gradient(90deg, var(--teal), var(--plum)); transition: width .6s ease; }
+.sp-pct { font-size: .72rem; font-weight: 700; color: var(--muted); min-width: 38px; text-align: right; }
+
+/* ── RESPONSIVE ── */
+@media(max-width: 620px) {
+  .hero-h { font-size: 1.25rem; }
+  .card-grid { grid-template-columns: 1fr 1fr; }
+  .tf-grid { grid-template-columns: 1fr; }
+  .wpf-choices { flex-direction: column; }
+  .ch-opts { grid-template-columns: 1fr; }
+}
+
+/* ── FOOTER ── */
+.footer {
+  background: var(--ink);
+  color: rgba(255,255,255,.6);
+  text-align: center;
+  padding: 16px;
+  font-size: .72rem;
+  margin-top: 40px;
+}
+.footer b { color: #A8ECC8; }
+.footer a { color: #A8ECC8; }
+
+.abn-box{background:linear-gradient(135deg,#FAE5E3,#FDEEF0);border:2px solid var(--rose);border-radius:var(--r);padding:18px 20px;margin:12px 0;}
+.abn-title{font-size:.9rem;font-weight:800;color:var(--rose);margin-bottom:7px;}
+.abn-body{font-size:.82rem;color:var(--rose);line-height:1.65;}
+.cost-bar{display:flex;border-radius:var(--rs);overflow:hidden;height:38px;margin:8px 0;}
+.cost-seg{display:flex;align-items:center;justify-content:center;font-size:.72rem;font-weight:800;color:#fff;}
+.ch-timer{font-size:3.8rem;font-weight:900;color:var(--sky);line-height:1;}
+.ch-timer.urgent{color:var(--rose-m);animation:pulse2 1s infinite;}
+@keyframes pulse2{0%,100%{opacity:1;}50%{opacity:.4;}}
+.ch-q-box{background:var(--white);border-radius:var(--r);box-shadow:var(--sh2);padding:22px 24px;margin:14px 0;}
+.ch-cat{font-size:.63rem;font-weight:800;text-transform:uppercase;letter-spacing:.1em;color:var(--plum);margin-bottom:6px;}
+.ch-q-text{font-size:.93rem;font-weight:700;color:var(--ink);line-height:1.5;margin-bottom:14px;}
+.ch-opts{display:grid;grid-template-columns:1fr 1fr;gap:9px;}
+.ch-opt{background:var(--bg);border:2px solid var(--bg2);border-radius:var(--rs);padding:11px 13px;cursor:pointer;font-size:.81rem;font-weight:700;font-family:var(--f);color:var(--ink);transition:all .18s;text-align:center;}
+.ch-opt:hover:not([disabled]):not(.ch-ok):not(.ch-no){background:var(--sky-l);border-color:var(--sky-m);}
+.ch-ok{background:var(--mint-l)!important;border-color:var(--mint-m)!important;color:var(--mint)!important;font-weight:800!important;}
+.ch-no{background:var(--rose-l)!important;border-color:var(--rose-m)!important;color:var(--rose)!important;}
+.ch-opt[disabled]{cursor:default;}
+.dot{width:17px;height:7px;border-radius:4px;background:var(--bg2);}
+.d-ok{background:var(--mint-m);}.d-no{background:var(--rose-m);}.d-cur{background:var(--sky-m);}
+.scoreboard{background:linear-gradient(135deg,#1B5E20,#1565C0 55%,#4A148C);border-radius:var(--rl);padding:36px 32px;color:#fff;text-align:center;}
+.score-big{font-family:var(--fs);font-size:4rem;font-weight:900;line-height:1;margin:14px 0;}
+.score-detail{display:flex;flex-wrap:wrap;gap:14px;justify-content:center;margin:18px 0;}
+.sd-item{background:rgba(255,255,255,.15);border-radius:var(--rs);padding:10px 18px;text-align:center;}
+.sd-val{font-family:var(--fs);font-size:1.6rem;font-weight:900;}
+.sd-lbl{font-size:.67rem;opacity:.8;text-transform:uppercase;letter-spacing:.08em;}
+.sp-row{display:flex;align-items:center;gap:10px;margin-bottom:8px;}
+.sp-lbl{font-size:.73rem;font-weight:700;color:var(--slate);min-width:160px;}
+.sp-bar{flex:1;height:7px;background:var(--bg2);border-radius:20px;overflow:hidden;}
+.sp-fill{height:100%;border-radius:20px;background:linear-gradient(90deg,var(--sky),var(--plum));transition:width .6s ease;}
+.sp-pct{font-size:.72rem;font-weight:700;color:var(--slate);min-width:38px;text-align:right;}
+.result-box{background:var(--white);border-radius:var(--rl);box-shadow:var(--sh3);padding:32px;text-align:center;max-width:520px;margin:0 auto;}
+.r-score{font-family:var(--fs);font-size:3rem;font-weight:900;margin:12px 0;}
+.rg-a{color:var(--mint);}.rg-b{color:var(--sky);}.rg-c{color:var(--sun);}
+@media(max-width:620px){.ch-opts{grid-template-columns:1fr;}.ch-timer{font-size:2.6rem;}}
+
+</style>
+</head>
+<body>
+<div id="notif"></div>
+<!-- TOPBAR -->
+<div class="topbar">
+  <div class="topbar-inner">
+    <div class="topbar-row1">
+      <div class="topbar-title"><b>CBCS Patient Responsibility</b> — Part 2</div>
+      <span class="part-pill">PART 2 OF 2</span>
+      <div class="topbar-stats">
+        <span class="tstat">⭐ <b id="gScore">0</b> pts</span>
+        <span class="tstat">✅ <b id="gCorrect">0</b></span>
+        <span class="tstat">🎯 <b id="gAcc">—</b></span>
+      </div>
+    </div>
+    <div class="nav-scroll"><div class="nav-tabs">
+      <button type="button" class="ntab active" onclick="goTab(0)">🏠 Welcome</button>
+      <button type="button" class="ntab" onclick="goTab(1)">📝 Your Info</button>
+      <button type="button" class="ntab" onclick="goTab(2)">💰 Cost-Sharing</button>
+      <button type="button" class="ntab" onclick="goTab(3)">🧮 Estimate Balance</button>
+      <button type="button" class="ntab" onclick="goTab(4)">📄 ABN &amp; Self-Pay</button>
+      <button type="button" class="ntab" onclick="goTab(5)">🎯 Mixed Challenge</button>
+      <button type="button" class="ntab" onclick="goTab(6)">⏱️ Timed Challenge</button>
+      <button type="button" class="ntab" onclick="goTab(7)">🏆 Final Score</button>
+    </div></div>
+  </div>
+</div>
+
+<!-- TAB 0 WELCOME -->
+<div id="tab0" class="panel active"><div class="page">
+  <div class="hero hero-2" style="background:linear-gradient(135deg,#1B5E20,#1565C0 55%,#4A148C);">
+    <div class="hero-label">NHA CBCS Exam Prep · Unit 5</div>
+    <div class="hero-title">Patient Financial Responsibility<br><span>Mastery Lab — Part 2</span></div>
+    <p class="hero-sub">Stop thinking "insurance pays, patient doesn't." Learn: premium, deductible, copay, coinsurance, OOP max — each plays a different role.</p>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:16px;">
+      <button type="button" class="btn btn-sky" onclick="goTab(1)">Get Started →</button>
+    </div>
+  </div>
+  <div class="teach">
+    <div class="teach-label">Part 2 Covers</div>
+    <h3>6 Sections · 200+ Pts Available</h3>
+    <ul>
+      <li>Premium · Deductible · Copay · Coinsurance · OOP Max · Stop-Loss</li>
+      <li>ABN (Advance Beneficiary Notice) and self-pay / uninsured situations</li>
+      <li>Estimate the Balance — real math scenarios</li>
+      <li>Mixed CBCS-style challenge questions (10 Qs)</li>
+      <li>Full timed challenge — 20 questions, 40 seconds each</li>
+      <li>Final scoreboard with email-to-instructor button</li>
+    </ul>
+  </div>
+</div></div>
+
+<!-- TAB 1 INFO -->
+<div id="tab1" class="panel"><div class="page">
+  <div class="eyebrow">Step 1</div>
+  <h2 class="sh">📝 Enter Your Information</h2>
+  <p class="sp">Your name and email appear on the final score screen.</p>
+  <div style="background:var(--white);border-radius:var(--rl);box-shadow:var(--sh2);padding:30px 32px;max-width:560px;margin:0 auto;">
+    <div style="margin-bottom:14px;">
+      <label style="display:block;font-size:.78rem;font-weight:700;color:var(--slate);margin-bottom:5px;">Full Name</label>
+      <input type="text" id="sname" style="width:100%;border:2px solid var(--bg2);border-radius:var(--rs);padding:10px 14px;font-size:.85rem;font-family:var(--f);color:var(--ink);background:var(--bg);" placeholder="Your full name" oninput="chkEntry()">
+    </div>
+    <div style="margin-bottom:14px;">
+      <label style="display:block;font-size:.78rem;font-weight:700;color:var(--slate);margin-bottom:5px;">Email Address</label>
+      <input type="email" id="semail" style="width:100%;border:2px solid var(--bg2);border-radius:var(--rs);padding:10px 14px;font-size:.85rem;font-family:var(--f);color:var(--ink);background:var(--bg);" placeholder="your@email.com" oninput="chkEntry()">
+    </div>
+    <div id="entry-msg" style="font-size:.76rem;color:var(--slate);margin-bottom:14px;">Enter your name and email to continue.</div>
+    <button type="button" class="btn btn-mint" onclick="saveInfo()">Save &amp; Start Lab →</button>
+  </div>
+</div></div>
+
+<!-- TAB 2 COST-SHARING -->
+<div id="tab2" class="panel"><div class="page">
+  <div class="eyebrow">Unit 5</div><h2 class="sh">💰 Cost-Sharing Terms — Taught Then Tested</h2>
+  <p class="sp">Every term gets an immediate check-in. Up to <strong>120 pts</strong> here.</p>
+
+  <div class="teach"><div class="teach-label">Premium</div><h3>Monthly fee to keep coverage active — NOT collected at the office</h3>
+  <ul><li>Paid to the insurer monthly regardless of whether services are used</li><li>Does NOT count toward deductible or OOP max</li><li>A patient paying $400/month premium still owes copay, deductible, and coinsurance at every visit</li></ul></div>
+
+  <div class="checkin"><div class="checkin-label">Check-In — Premium</div>
+  <div id="q-pr1" class="qblock" style="background:transparent;box-shadow:none;padding:0;">
+    <div class="q-meta">Q1 <span class="q-pts">+10 pts</span></div>
+    <div class="q-text">A patient says "I pay $500/month for insurance — why do I owe a copay today?" Correct explanation:</div>
+    <div class="q-opts">
+      <button type="button" class="q-opt" onclick="ansQ('q-pr1',0,0,'✅ CORRECT! The premium keeps coverage active — it is separate from visit cost-sharing. Copays/deductibles/coinsurance are still owed at every visit.','Premium = keeps policy active. Copay/deductible/coinsurance = separate, owed at every visit.')">A. The premium maintains coverage; copays and cost-sharing are still owed at every visit — they are separate</button>
+      <button type="button" class="q-opt" onclick="ansQ('q-pr1',1,0,'Premiums do not eliminate visit cost-sharing.','')">B. Since they pay a premium, all visit costs are covered — they owe nothing</button>
+      <button type="button" class="q-opt" onclick="ansQ('q-pr1',2,0,'The office does NOT collect premiums. Premiums go to the insurer separately.','')">C. The premium covers today\'s visit — the copay is a duplicate charge</button>
+      <button type="button" class="q-opt" onclick="ansQ('q-pr1',3,0,'Premium amount does not determine copay size.','')">D. Higher premiums mean higher copays — they are directly linked</button>
+    </div><div class="rat" id="rat-q-pr1"></div>
+  </div></div>
+
+  <div class="teach mint"><div class="teach-label" style="color:var(--mint);">Deductible</div><h3>Annual amount patient pays BEFORE insurance starts paying for most services</h3>
+  <ul><li>Resets every plan year</li><li>Until met: patient pays the full allowed amount</li><li>After met: coinsurance or copay applies</li><li>Preventive services often exempt</li></ul></div>
+
+  <div style="background:var(--white);border-radius:var(--r);padding:14px 18px;box-shadow:var(--sh);margin-bottom:12px;">
+    <div style="font-size:.75rem;font-weight:700;color:var(--slate);margin-bottom:6px;">Example: $1,500 deductible — $900 met → $600 remaining</div>
+    <div class="cost-bar"><div class="cost-seg" style="width:60%;background:var(--mint);">$900 met</div><div class="cost-seg" style="width:40%;background:var(--rose-m);">$600 left</div></div>
+    <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:6px;font-size:.74rem;">
+      <span>🟢 Already paid by patient</span><span>🔴 Still owed before insurance pays</span>
+    </div>
+  </div>
+
+  <div class="checkin"><div class="checkin-label">Check-In — Deductible</div>
+  <div id="q-pr2" class="qblock" style="background:transparent;box-shadow:none;padding:0;">
+    <div class="q-meta">Q2 <span class="q-pts">+10 pts</span></div>
+    <div class="q-text">Patient has $2,000 deductible, $1,400 already met. Today's allowed amount: $800. How much goes toward the deductible?</div>
+    <div class="q-opts">
+      <button type="button" class="q-opt" onclick="ansQ('q-pr2',0,0,'✅ CORRECT! Remaining deductible = $2,000 − $1,400 = $600. First $600 of the $800 goes toward deductible. Remaining $200 is subject to coinsurance.','Remaining deductible = $2,000 − $1,400 = $600.')">A. $600 — the remaining deductible ($2,000 − $1,400)</button>
+      <button type="button" class="q-opt" onclick="ansQ('q-pr2',1,0,'Only $600 of the deductible remains — not the full $800.','')">B. $800 — the full allowed amount</button>
+      <button type="button" class="q-opt" onclick="ansQ('q-pr2',2,0,'$600 still remains on the deductible.','')">C. $0 — the deductible is close enough to being met</button>
+      <button type="button" class="q-opt" onclick="ansQ('q-pr2',3,0,'Only the remaining $600 applies — not the full $2,000.','')">D. $2,000 — the full deductible applies again</button>
+    </div><div class="rat" id="rat-q-pr2"></div>
+  </div></div>
+
+  <div class="teach sun"><div class="teach-label" style="color:var(--sun);">Copay vs Coinsurance</div><h3>Copay = FIXED dollar · Coinsurance = PERCENTAGE after deductible</h3>
+  <ul><li><b>Copay</b>: fixed dollar per visit (e.g., $30). Does not vary with service cost. Collect at time of service.</li><li><b>Coinsurance</b>: percentage of allowed amount after deductible (e.g., 20%). Varies with service cost.</li><li>Medicare Part B standard: patient pays 20% coinsurance after deductible</li></ul></div>
+
+  <div class="checkin"><div class="checkin-label">Check-In — Copay vs Coinsurance</div>
+  <div id="q-pr3" class="qblock" style="background:transparent;box-shadow:none;padding:0;">
+    <div class="q-meta">Q3 <span class="q-pts">+10 pts</span></div>
+    <div class="q-text">Plan: $40 office visit copay AND 20% coinsurance after deductible. Deductible is fully met. Today is a procedure with a $600 allowed amount. What does the patient owe?</div>
+    <div class="q-opts">
+      <button type="button" class="q-opt" onclick="ansQ('q-pr3',0,2,'$40 is the office visit copay — not for procedures. Procedures use coinsurance when deductible is met.','')">A. $40 — the copay always applies</button>
+      <button type="button" class="q-opt" onclick="ansQ('q-pr3',1,2,'$600 applies when deductible is NOT met. Deductible IS met here.','')">B. $600 — full allowed amount</button>
+      <button type="button" class="q-opt" onclick="ansQ('q-pr3',2,2,'✅ CORRECT! Deductible met → coinsurance applies to procedures. 20% × $600 = $120.','Deductible met → 20% × $600 = $120.')">C. $120 — 20% coinsurance on the $600 allowed amount</button>
+      <button type="button" class="q-opt" onclick="ansQ('q-pr3',3,2,'Copay and coinsurance are not combined — one or the other applies per visit type.','')">D. $40 + $120 = $160 — both apply</button>
+    </div><div class="rat" id="rat-q-pr3"></div>
+  </div></div>
+
+  <div class="teach mint"><div class="teach-label" style="color:var(--mint);">Out-of-Pocket Maximum / Stop-Loss</div><h3>Annual ceiling — once met, insurance pays 100% of covered services</h3>
+  <ul><li>Once reached: $0 copay, $0 coinsurance for covered in-network services for rest of plan year</li><li>Premiums do NOT count toward OOP max</li><li>Non-covered services still patient's responsibility even after OOP max</li></ul></div>
+
+  <div class="checkin"><div class="checkin-label">Check-In — OOP Maximum</div>
+  <div id="q-pr4" class="qblock" style="background:transparent;box-shadow:none;padding:0;">
+    <div class="q-meta">Q4 <span class="q-pts">+10 pts</span></div>
+    <div class="q-text">A patient has met their annual out-of-pocket maximum. They have a covered in-network follow-up visit. What do they owe?</div>
+    <div class="q-opts">
+      <button type="button" class="q-opt" onclick="ansQ('q-pr4',0,0,'✅ CORRECT! OOP max met = insurance pays 100% of covered in-network services. $0 owed.','OOP max met = $0. Insurance pays 100%.')">A. $0 — OOP max met, insurance pays 100% of covered services</button>
+      <button type="button" class="q-opt" onclick="ansQ('q-pr4',1,0,'OOP max eliminates ALL cost-sharing including copays for covered services.','')">B. The standard copay still applies</button>
+      <button type="button" class="q-opt" onclick="ansQ('q-pr4',2,0,'Premiums are not collected at the office visit.','')">C. Monthly premium must be paid at the visit</button>
+      <button type="button" class="q-opt" onclick="ansQ('q-pr4',3,0,'OOP max does not reset mid-year. It protects the patient for the rest of the plan year.','')">D. OOP max resets — patient starts over</button>
+    </div><div class="rat" id="rat-q-pr4"></div>
+  </div></div>
+
+  <div class="checkin"><div class="checkin-label">Check-In — True or False?</div>
+  <div class="tf-grid">
+    <div class="tf-card">
+      <div class="tf-stmt">"A patient who has met their OOP maximum still owes coinsurance for covered in-network services for the rest of the plan year."</div>
+      <div class="tf-btns">
+        <button type="button" class="tf-btn" onclick="tfAns(this,'no','FALSE! OOP max met = insurance pays 100% of covered services. No copay or coinsurance for rest of plan year.')">✅ True</button>
+        <button type="button" class="tf-btn" onclick="tfAns(this,'yes','✅ FALSE — correct! OOP max = $0 cost-sharing for covered services for rest of plan year.')">❌ False</button>
+      </div><div class="tf-rev" id="tfr-p1"></div>
+    </div>
+    <div class="tf-card">
+      <div class="tf-stmt">"A copay is always a percentage of the service cost — it changes based on how expensive the service is."</div>
+      <div class="tf-btns">
+        <button type="button" class="tf-btn" onclick="tfAns(this,'no','FALSE! Copay = FIXED dollar. Coinsurance = percentage. Very common CBCS trap.')">✅ True</button>
+        <button type="button" class="tf-btn" onclick="tfAns(this,'yes','✅ FALSE — correct! Copay = fixed dollar (e.g., $30). Coinsurance = percentage (e.g., 20%).')">❌ False</button>
+      </div><div class="tf-rev" id="tfr-p2"></div>
+    </div>
+  </div></div>
+
+  <div class="checkin"><div class="checkin-label">Check-In — Higher Order</div>
+  <div id="q-pr5" class="qblock" style="background:transparent;box-shadow:none;padding:0;">
+    <div class="q-meta">Q5 <span class="q-pts">+10 pts</span></div>
+    <div class="q-text">Why is verifying remaining deductible balance critical BEFORE an elective service?</div>
+    <div class="q-opts">
+      <button type="button" class="q-opt" onclick="ansQ('q-pr5',0,3,'Premium is not collected at the office and does not affect visit cost-sharing directly.','')">A. To calculate the patient\'s monthly premium for today</button>
+      <button type="button" class="q-opt" onclick="ansQ('q-pr5',1,3,'Deductible dramatically affects patient responsibility — not just for copay visits.','')">B. Copay is always the same so deductible doesn\'t matter</button>
+      <button type="button" class="q-opt" onclick="ansQ('q-pr5',2,3,'Waiting for the insurer creates a surprise bill — exactly what proactive verification prevents.','')">C. The insurer will tell the patient afterward</button>
+      <button type="button" class="q-opt" onclick="ansQ('q-pr5',3,3,'✅ CORRECT! A large unmet deductible = patient may owe the full allowed amount. Knowing this upfront lets the office collect appropriately and counsel the patient before service — preventing surprise bills and disputes.','Verify deductible upfront = accurate estimate + prevents surprise bills.')">D. A large unmet deductible means patient may owe the full allowed amount — knowing upfront prevents surprise bills</button>
+    </div><div class="rat" id="rat-q-pr5"></div>
+  </div></div>
+
+  <button type="button" class="btn btn-sky" onclick="goTab(3)">Continue → Estimate the Balance ▶</button>
+</div></div>
+
+<!-- TAB 3 ESTIMATE BALANCE -->
+<div id="tab3" class="panel"><div class="page">
+  <div class="eyebrow">Activity Lab</div><h2 class="sh">🧮 Estimate the Balance</h2>
+  <p class="sp">Real math scenarios. Up to <strong>60 pts</strong> here.</p>
+  <div class="teach"><div class="teach-label">How to Think</div><h3>Step 1: Deductible met? → Step 2: Apply coinsurance → Step 3: OOP max hit?</h3></div>
+
+  <div class="scenario"><div class="sc-label">📋 Scenario A</div><div class="sc-text">$1,000 deductible (fully met). 20% coinsurance. OOP max not reached. Allowed amount: $400.</div></div>
+  <div class="checkin"><div class="checkin-label">Scenario A</div>
+  <div id="q-eb1" class="qblock" style="background:transparent;box-shadow:none;padding:0;">
+    <div class="q-meta">Q6 <span class="q-pts">+10 pts</span></div>
+    <div class="q-text">Scenario A: deductible fully met, 20% coinsurance, OOP max not reached. Allowed: $400. Patient owes?</div>
+    <div class="q-opts">
+      <button type="button" class="q-opt" onclick="ansQ('q-eb1',0,0,'✅ CORRECT! 20% × $400 = $80. Insurance pays 80% = $320.','Deductible met → 20% × $400 = $80.')">A. $80 — 20% coinsurance on $400</button>
+      <button type="button" class="q-opt" onclick="ansQ('q-eb1',1,0,'$400 applies when deductible is NOT met. Deductible IS met here.','')">B. $400 — full allowed amount</button>
+      <button type="button" class="q-opt" onclick="ansQ('q-eb1',2,0,'$0 applies when OOP max is met. It has not been reached.','')">C. $0 — OOP max protects the patient</button>
+      <button type="button" class="q-opt" onclick="ansQ('q-eb1',3,0,'$320 is the insurance share (80%). Patient owes 20% = $80.','')">D. $320 — the insurance portion</button>
+    </div><div class="rat" id="rat-q-eb1"></div>
+  </div></div>
+
+  <div class="scenario"><div class="sc-label">📋 Scenario B</div><div class="sc-text">$3,000 deductible, $2,600 already met. Remaining: $400. Allowed amount: $800. After deductible: 30% coinsurance.</div></div>
+  <div class="checkin"><div class="checkin-label">Scenario B</div>
+  <div id="q-eb2" class="qblock" style="background:transparent;box-shadow:none;padding:0;">
+    <div class="q-meta">Q7 <span class="q-pts">+10 pts</span></div>
+    <div class="q-text">Scenario B: $400 deductible remaining, $800 allowed, 30% coinsurance after deductible. Patient owes?</div>
+    <div class="q-opts">
+      <button type="button" class="q-opt" onclick="ansQ('q-eb2',0,2,'Only $400 of deductible remains — not the full $800.','')">A. $800 — full amount to deductible</button>
+      <button type="button" class="q-opt" onclick="ansQ('q-eb2',1,2,'$240 correct only if deductible fully met. $400 remains.','')">B. $240 — 30% of full $800</button>
+      <button type="button" class="q-opt" onclick="ansQ('q-eb2',2,2,'✅ CORRECT! Step 1: $400 deductible. Step 2: Remaining = $800-$400=$400. Coinsurance: 30%×$400=$120. Total = $400+$120 = $520.','$400 deductible + 30% of remaining $400 = $520.')">C. $520 — $400 deductible + $120 coinsurance on remaining $400</button>
+      <button type="button" class="q-opt" onclick="ansQ('q-eb2',3,2,'$400 ignores the 30% coinsurance on the amount above the deductible.','')">D. $400 — only remaining deductible</button>
+    </div><div class="rat" id="rat-q-eb2"></div>
+  </div></div>
+
+  <div class="scenario"><div class="sc-label">📋 Scenario C</div><div class="sc-text">$5,000 OOP max. Patient paid $4,900 this year. Today's service: $600 allowed. 20% coinsurance, deductible fully met.</div></div>
+  <div class="checkin"><div class="checkin-label">Scenario C</div>
+  <div id="q-eb3" class="qblock" style="background:transparent;box-shadow:none;padding:0;">
+    <div class="q-meta">Q8 <span class="q-pts">+10 pts</span></div>
+    <div class="q-text">Scenario C: OOP max $5,000, paid $4,900. 20% coinsurance on $600 = $120 — but OOP max nearly reached. Patient actually owes?</div>
+    <div class="q-opts">
+      <button type="button" class="q-opt" onclick="ansQ('q-eb3',0,1,'$120 ignores OOP max cap. Only $100 of OOP space remains.','')">A. $120 — 20% coinsurance</button>
+      <button type="button" class="q-opt" onclick="ansQ('q-eb3',1,1,'✅ CORRECT! OOP max $5,000 − $4,900 = $100 remaining. Patient can only owe $100 more before hitting the cap.','OOP cap: $5,000 − $4,900 = $100 remaining. Patient owes $100.')">B. $100 — OOP max caps what patient can still owe ($100 remaining)</button>
+      <button type="button" class="q-opt" onclick="ansQ('q-eb3',2,1,'$0 only when OOP max is fully reached. $100 still remains.','')">C. $0 — OOP max almost met</button>
+      <button type="button" class="q-opt" onclick="ansQ('q-eb3',3,1,'$600 applies when deductible not met. Deductible IS met and OOP max is nearly reached.','')">D. $600 — full allowed amount</button>
+    </div><div class="rat" id="rat-q-eb3"></div>
+  </div></div>
+
+  <div class="checkin"><div class="checkin-label">Check-In — The Honest Answer</div>
+  <div id="q-eb4" class="qblock" style="background:transparent;box-shadow:none;padding:0;">
+    <div class="q-meta">Q9 <span class="q-pts">+10 pts</span></div>
+    <div class="q-text">A patient asks "Exactly how much will I owe for my MRI today?" before the claim is submitted. Best response?</div>
+    <div class="q-opts">
+      <button type="button" class="q-opt" onclick="ansQ('q-eb4',0,3,'Giving a confident exact number before adjudication creates false expectations.','')">A. Give a confident exact number — patients deserve certainty</button>
+      <button type="button" class="q-opt" onclick="ansQ('q-eb4',1,3,'Refusing to discuss finances creates a bad patient experience.','')">B. Refuse to discuss finances — call insurance after</button>
+      <button type="button" class="q-opt" onclick="ansQ('q-eb4',2,3,'Telling patient they owe nothing without knowing adjudication creates surprise bills later.','')">C. "You won\'t owe anything if you have insurance"</button>
+      <button type="button" class="q-opt" onclick="ansQ('q-eb4',3,3,'✅ CORRECT! Honest counseling: estimate based on known plan info + explain the exact amount depends on how the claim is adjudicated. Prevents surprise bills.','Honest estimate + explain adjudication dependency = correct patient counseling.')">D. "Based on your plan we estimate approximately $___. Exact amount confirmed after insurance processes the claim."</button>
+    </div><div class="rat" id="rat-q-eb4"></div>
+  </div></div>
+
+  <button type="button" class="btn btn-sky" onclick="goTab(4)">Continue → ABN &amp; Self-Pay ▶</button>
+</div></div>
+
+<!-- TAB 4 ABN -->
+<div id="tab4" class="panel"><div class="page">
+  <div class="eyebrow">Unit 5</div><h2 class="sh">📄 ABN, Self-Pay &amp; Uninsured</h2>
+  <p class="sp">Critical compliance concepts. Up to <strong>50 pts</strong> here.</p>
+
+  <div class="teach rose"><div class="teach-label" style="color:var(--rose);">⚠️ ABN — Advance Beneficiary Notice</div>
+  <h3>Medicare-only · Must be given BEFORE the service · Patient must sign</h3>
+  <ul>
+    <li>Written notice given to a Medicare patient BEFORE a service Medicare may deny</li>
+    <li>Without a valid ABN: provider may NOT be able to bill the patient if Medicare denies</li>
+    <li>ABN is NOT required for services Medicare categorically never covers</li>
+    <li>Patient signs acknowledging they may be responsible for payment</li>
+  </ul></div>
+
+  <div class="checkin"><div class="checkin-label">Check-In — ABN Basics</div>
+  <div id="q-ab1" class="qblock" style="background:transparent;box-shadow:none;padding:0;">
+    <div class="q-meta">Q10 <span class="q-pts">+10 pts</span></div>
+    <div class="q-text">A Medicare patient is scheduled for a service the office believes Medicare will deny. When must the ABN be given?</div>
+    <div class="q-opts">
+      <button type="button" class="q-opt" onclick="ansQ('q-ab1',0,2,'After the claim is processed is too late. ABN must be given BEFORE service.','')">A. After the claim is submitted and Medicare denies it</button>
+      <button type="button" class="q-opt" onclick="ansQ('q-ab1',1,2,'After the service is too late. Patient needs to decide BEFORE.','')">B. After the service but before billing</button>
+      <button type="button" class="q-opt" onclick="ansQ('q-ab1',2,2,'✅ CORRECT! ABN must be given BEFORE service so the patient can decide whether to proceed knowing they may be financially responsible. After the service = too late = may not protect the provider.','ABN must be given BEFORE service.')">C. Before the service — while the patient can still decide whether to proceed</button>
+      <button type="button" class="q-opt" onclick="ansQ('q-ab1',3,2,'ABN is a compliance requirement — not optional.','')">D. ABN is optional — only if the provider requests it</button>
+    </div><div class="rat" id="rat-q-ab1"></div>
+  </div></div>
+
+  <div class="checkin"><div class="checkin-label">Check-In — ABN Scope</div>
+  <div id="q-ab2" class="qblock" style="background:transparent;box-shadow:none;padding:0;">
+    <div class="q-meta">Q11 <span class="q-pts">+10 pts</span></div>
+    <div class="q-text">A service is categorically excluded from Medicare (never covered). Does an ABN need to be issued?</div>
+    <div class="q-opts">
+      <button type="button" class="q-opt" onclick="ansQ('q-ab2',0,0,'✅ CORRECT! ABN only required when Medicare MIGHT cover the service but may deny it. Categorically excluded services (e.g., routine dental) can be billed directly to the patient without an ABN.','ABN: only when service might be denied. NOT needed for categorically excluded services.')">A. No — categorically excluded services can be billed to the patient without an ABN</button>
+      <button type="button" class="q-opt" onclick="ansQ('q-ab2',1,0,'ABN not required for every Medicare patient for every service.','')">B. Yes — ABN always required for every Medicare patient</button>
+      <button type="button" class="q-opt" onclick="ansQ('q-ab2',2,0,'ABN is Medicare-specific only.','')">C. Yes — ABN applies to all insurers, not just Medicare</button>
+      <button type="button" class="q-opt" onclick="ansQ('q-ab2',3,0,'ABN is a written notice to the patient — not a billing modifier.','')">D. ABN is submitted as a modifier on the claim</button>
+    </div><div class="rat" id="rat-q-ab2"></div>
+  </div></div>
+
+  <div class="teach gold"><div class="teach-label" style="color:var(--gold);">Self-Pay &amp; Uninsured</div>
+  <h3>Clear financial communication before service — collect at time of service</h3>
+  <ul>
+    <li><b>Self-pay</b>: has insurance but chooses to pay out-of-pocket</li>
+    <li><b>Uninsured</b>: no active insurance coverage</li>
+    <li>Explain self-pay policy · provide cost estimate · collect at time of service</li>
+    <li>Offer information about financial assistance programs / payment plans</li>
+  </ul></div>
+
+  <div class="checkin"><div class="checkin-label">Check-In — Self-Pay</div>
+  <div id="q-sp1" class="qblock" style="background:transparent;box-shadow:none;padding:0;">
+    <div class="q-meta">Q12 <span class="q-pts">+10 pts</span></div>
+    <div class="q-text">An uninsured patient arrives for a non-emergency visit. Best front desk approach?</div>
+    <div class="q-opts">
+      <button type="button" class="q-opt" onclick="ansQ('q-sp1',0,2,'Sending a bill later is poor collections practice.','')">A. Render service and send a bill afterward</button>
+      <button type="button" class="q-opt" onclick="ansQ('q-sp1',1,2,'Refusing non-emergency service is not the correct approach.','')">B. Refuse service until patient provides insurance</button>
+      <button type="button" class="q-opt" onclick="ansQ('q-sp1',2,2,'✅ CORRECT! Explain self-pay policy, provide cost estimate, collect at time of service, offer financial assistance options.','Self-pay: explain policy + estimate + collect at time of service + offer assistance info.')">C. Explain self-pay policy, provide estimate, collect at time of service, offer financial assistance info</button>
+      <button type="button" class="q-opt" onclick="ansQ('q-sp1',3,2,'Simply applying a discount without discussion is not the complete approach.','')">D. Apply self-pay discount automatically without discussion</button>
+    </div><div class="rat" id="rat-q-sp1"></div>
+  </div></div>
+
+  <div class="checkin"><div class="checkin-label">Check-In — ABN Consequence</div>
+  <div id="q-sp2" class="qblock" style="background:transparent;box-shadow:none;padding:0;">
+    <div class="q-meta">Q13 <span class="q-pts">+10 pts</span></div>
+    <div class="q-text">Medicare patient receives a service, no ABN issued. Medicare denies the claim. Most likely outcome?</div>
+    <div class="q-opts">
+      <button type="button" class="q-opt" onclick="ansQ('q-sp2',0,1,'Medicare does not automatically waive the charge. Without ABN, provider cannot bill patient.','')">A. Medicare automatically waives the charge — no impact</button>
+      <button type="button" class="q-opt" onclick="ansQ('q-sp2',1,1,'✅ CORRECT! Without valid ABN issued BEFORE service, provider typically cannot hold the patient responsible. Charge must be written off — revenue loss that a proper ABN would have prevented.','No ABN + Medicare denial = write-off. ABN protects the provider\'s right to collect.')">B. Provider likely cannot bill the patient — charge must be written off; a proper ABN would have prevented this</button>
+      <button type="button" class="q-opt" onclick="ansQ('q-sp2',2,1,'Resubmitting to secondary cannot fix a missing ABN problem.','')">C. Office can resubmit to secondary and recover the full amount</button>
+      <button type="button" class="q-opt" onclick="ansQ('q-sp2',3,1,'Patient cannot simply be billed without an ABN — this is a compliance violation.','')">D. Patient can be billed directly — denial = patient responsibility automatically</button>
+    </div><div class="rat" id="rat-q-sp2"></div>
+  </div></div>
+
+  <button type="button" class="btn btn-sky" onclick="goTab(5)">Continue → Mixed Challenge ▶</button>
+</div></div>
+
+<!-- TAB 5 MIXED -->
+<div id="tab5" class="panel"><div class="page">
+  <div class="eyebrow">Mixed Practice</div><h2 class="sh">🎯 Mixed CBCS Challenge</h2>
+  <p class="sp">All topics · CBCS-style reasoning · Up to <strong>100 pts</strong></p>
+
+  <div id="q-mx1" class="qblock"><div class="q-meta">Mixed Q1 — COB + Patient $ <span class="q-pts">+10 pts</span></div>
+  <div class="q-text">Dual-eligible (Medicare primary, Medicaid secondary). Allowed $200, Medicare pays $160. Remaining $40. What should biller do?</div>
+  <div class="q-opts">
+    <button type="button" class="q-opt" onclick="ansQ('q-mx1',0,0,'✅ CORRECT! Submit $40 to Medicaid with Medicare EOB. Medicaid handles cost-sharing for dual-eligible. Do NOT bill patient before Medicaid processes.','Dual-eligible: Medicare → EOB → Medicaid. Do not bill patient first.')">A. Submit $40 to Medicaid with the Medicare EOB</button>
+    <button type="button" class="q-opt" onclick="ansQ('q-mx1',1,0,'Billing patient before Medicaid is incorrect for dual-eligible patients.','')">B. Bill patient $40 immediately</button>
+    <button type="button" class="q-opt" onclick="ansQ('q-mx1',2,0,'Writing off before billing Medicaid is incorrect.','')">C. Write off the $40 as a Medicare contractual adjustment</button>
+    <button type="button" class="q-opt" onclick="ansQ('q-mx1',3,0,'Medicare already processed. Next step is Medicaid.','')">D. Resubmit entire claim to Medicare</button>
+  </div><div class="rat" id="rat-q-mx1"></div></div>
+
+  <div id="q-mx2" class="qblock"><div class="q-meta">Mixed Q2 — Error Spotting <span class="q-pts">+10 pts</span></div>
+  <div class="q-text">❌ A biller says: "The deductible is met, so the patient won't owe anything today." What is wrong?</div>
+  <div class="q-opts">
+    <button type="button" class="q-opt" onclick="ansQ('q-mx2',0,0,'✅ CORRECT! Deductible met ≠ patient owes $0. Coinsurance still applies. Patient owes $0 ONLY after OOP max is reached.','Deductible met ≠ $0. Coinsurance still applies. $0 only after OOP max.')">A. Deductible met only means coinsurance now applies — patient still owes coinsurance until OOP max is reached</button>
+    <button type="button" class="q-opt" onclick="ansQ('q-mx2',1,0,'Deductible met does NOT eliminate all patient responsibility.','')">B. Nothing — a met deductible means patient owes nothing for the rest of the plan year</button>
+    <button type="button" class="q-opt" onclick="ansQ('q-mx2',2,0,'After deductible is met, patients do NOT pay the full allowed amount.','')">C. Once deductible is met, patient pays full allowed amount</button>
+    <button type="button" class="q-opt" onclick="ansQ('q-mx2',3,0,'Plans can have both a deductible and a copay.','')">D. Plans cannot have both a deductible and a copay</button>
+  </div><div class="rat" id="rat-q-mx2"></div></div>
+
+  <div id="q-mx3" class="qblock"><div class="q-meta">Mixed Q3 — Birthday Rule <span class="q-pts">+10 pts</span></div>
+  <div class="q-text">Office billing Mom (birthday: October 5) as primary. They learn Dad's birthday is March 12. What is the immediate implication?</div>
+  <div class="q-opts">
+    <button type="button" class="q-opt" onclick="ansQ('q-mx3',0,2,'Continuing to bill Mom as primary is incorrect.','')">A. Continue billing Mom as primary — birthday rule is only a guideline</button>
+    <button type="button" class="q-opt" onclick="ansQ('q-mx3',1,2,'Dropping both plans is not a billing decision the office makes.','')">B. Drop child from both plans and make them self-pay</button>
+    <button type="button" class="q-opt" onclick="ansQ('q-mx3',2,2,'✅ CORRECT! March (month 3) before October (month 10) = Dad is primary. Update COB immediately, switch to Dad as primary, consider rebilling past claims.','Dad = March (month 3) before October (month 10). Update COB and rebill.')">C. Update COB immediately — Dad (March) is primary before Mom (October) — consider rebilling past claims</button>
+    <button type="button" class="q-opt" onclick="ansQ('q-mx3',3,2,'Birthday rule establishes ONE primary. March before October = Dad.','')">D. Bill both as co-primary</button>
+  </div><div class="rat" id="rat-q-mx3"></div></div>
+
+  <div id="q-mx4" class="qblock"><div class="q-meta">Mixed Q4 — Classification <span class="q-pts">+10 pts</span></div>
+  <div class="q-text">Coverage active. Claim denied: "Service not covered under this plan." Classification?</div>
+  <div class="q-opts">
+    <button type="button" class="q-opt" onclick="ansQ('q-mx4',0,1,'Eligibility = is patient covered? Coverage IS active. Issue is what the plan covers.','')">A. Eligibility issue — patient not covered</button>
+    <button type="button" class="q-opt" onclick="ansQ('q-mx4',1,1,'✅ CORRECT! Eligibility confirmed (active). Denial = this service not covered = benefits issue. Eligibility = does coverage exist? Benefits = what does it include?','Coverage active = eligibility confirmed. Service not covered = benefits issue.')">B. Benefits issue — service not included in what the plan covers</button>
+    <button type="button" class="q-opt" onclick="ansQ('q-mx4',2,1,'"Service not covered" is a benefits exclusion — not a missing authorization.','')">C. Authorization issue — prior approval not obtained</button>
+    <button type="button" class="q-opt" onclick="ansQ('q-mx4',3,1,'This is about what one plan covers — a benefits issue. Not payer order.','')">D. COB issue — plans billed in wrong order</button>
+  </div><div class="rat" id="rat-q-mx4"></div></div>
+
+  <div id="q-mx5" class="qblock"><div class="q-meta">Mixed Q5 — ABN <span class="q-pts">+10 pts</span></div>
+  <div class="q-text">Medicare patient told after visit that service was denied. No ABN issued. Most likely outcome?</div>
+  <div class="q-opts">
+    <button type="button" class="q-opt" onclick="ansQ('q-mx5',0,3,'Without ABN, patient is NOT automatically responsible. ABN is the legal mechanism.','')">A. Patient must pay — Medicare denial = patient responsibility automatically</button>
+    <button type="button" class="q-opt" onclick="ansQ('q-mx5',1,3,'Secondary insurance cannot rescue a missing ABN situation.','')">B. Secondary insurance covers the balance automatically</button>
+    <button type="button" class="q-opt" onclick="ansQ('q-mx5',2,3,'Even if appeal succeeds, without valid ABN provider still cannot shift cost to patient.','')">C. Provider can appeal and bill patient if appeal fails</button>
+    <button type="button" class="q-opt" onclick="ansQ('q-mx5',3,3,'✅ CORRECT! Without valid ABN issued BEFORE service, provider typically cannot bill the patient. Charge must be written off. This is why ABNs matter.','No ABN + Medicare denial = write-off. ABN must be issued BEFORE service.')">D. Provider likely cannot bill patient — no valid ABN = charge written off</button>
+  </div><div class="rat" id="rat-q-mx5"></div></div>
+
+  <div id="q-mx6" class="qblock"><div class="q-meta">Mixed Q6 — MSP <span class="q-pts">+10 pts</span></div>
+  <div class="q-text">67-year-old, actively employed full-time at a company with 30 employees. Has Medicare and employer group plan. Which is primary?</div>
+  <div class="q-opts">
+    <button type="button" class="q-opt" onclick="ansQ('q-mx6',0,1,'Medicare is NOT automatically primary for working-aged individuals with large employer plans.','')">A. Medicare — over 65 so Medicare always primary</button>
+    <button type="button" class="q-opt" onclick="ansQ('q-mx6',1,1,'✅ CORRECT! MSP rules: actively working + employer group 20+ employees = employer plan PRIMARY, Medicare secondary. 30 employees qualifies.','MSP: actively working + employer 20+ employees = employer plan primary, Medicare secondary.')">B. Employer group plan — MSP rules make it primary (30-employee company, actively working)</button>
+    <button type="button" class="q-opt" onclick="ansQ('q-mx6',2,1,'MSP rules establish a clear order. They cannot be co-primary.','')">C. Both co-primary — split equally</button>
+    <button type="button" class="q-opt" onclick="ansQ('q-mx6',3,1,'Premium amounts do not determine payer order.','')">D. Whichever plan has the higher premium</button>
+  </div><div class="rat" id="rat-q-mx6"></div></div>
+
+  <div id="q-mx7" class="qblock"><div class="q-meta">Mixed Q7 — What Cannot Be Known <span class="q-pts">+10 pts</span></div>
+  <div class="q-text">Before a service is rendered, which piece of patient financial responsibility typically CANNOT be known with certainty?</div>
+  <div class="q-opts">
+    <button type="button" class="q-opt" onclick="ansQ('q-mx7',0,2,'Copay is typically known — it\'s a fixed amount in the plan benefits.','')">A. The copay amount — it changes every claim</button>
+    <button type="button" class="q-opt" onclick="ansQ('q-mx7',1,2,'Deductible remaining can be verified through eligibility checks.','')">B. Deductible remaining — cannot be checked until after the claim</button>
+    <button type="button" class="q-opt" onclick="ansQ('q-mx7',2,2,'✅ CORRECT! Exact post-adjudication balance depends on how the insurer processes the claim — allowed amount, adjustments, coinsurance calculations. Office can estimate, but exactness requires the EOB.','Exact post-adjudication balance = unknown pre-claim. Estimate is possible; exactness is not.')">C. The exact patient balance after adjudication — depends on how insurer actually processes the claim</button>
+    <button type="button" class="q-opt" onclick="ansQ('q-mx7',3,2,'OOP maximum can be verified through benefits verification.','')">D. The OOP maximum — plans never disclose until after the claim</button>
+  </div><div class="rat" id="rat-q-mx7"></div></div>
+
+  <div id="q-mx8" class="qblock"><div class="q-meta">Mixed Q8 — Stop-Loss <span class="q-pts">+10 pts</span></div>
+  <div class="q-text">Patient asks: "What happens when I've spent so much that insurance should just pay everything?" Which term?</div>
+  <div class="q-opts">
+    <button type="button" class="q-opt" onclick="ansQ('q-mx8',0,1,'Deductible is the threshold before insurance starts paying — not where it pays 100%.','')">A. Deductible — once met, insurance pays everything</button>
+    <button type="button" class="q-opt" onclick="ansQ('q-mx8',1,1,'✅ CORRECT! Out-of-pocket maximum / stop-loss = the annual ceiling. Once reached, insurance pays 100% of covered services.','OOP max / stop-loss = annual ceiling. Once reached, insurance pays 100%.')">B. Out-of-pocket maximum / stop-loss — annual ceiling after which insurance pays 100%</button>
+    <button type="button" class="q-opt" onclick="ansQ('q-mx8',2,1,'Coinsurance is the percentage owed after deductible — not the point where insurance takes over fully.','')">C. Coinsurance — once patient pays 20%, insurance pays everything</button>
+    <button type="button" class="q-opt" onclick="ansQ('q-mx8',3,1,'Premium is the monthly maintenance cost — not a protection against high service costs.','')">D. Premium — higher premiums = lower total exposure</button>
+  </div><div class="rat" id="rat-q-mx8"></div></div>
+
+  <div id="q-mx9" class="qblock"><div class="q-meta">Mixed Q9 — Denial Root Cause <span class="q-pts">+10 pts</span></div>
+  <div class="q-text">HMO claim denied: "Services rendered by non-participating provider." Patient didn't know specialist was out-of-network. Process breakdown?</div>
+  <div class="q-opts">
+    <button type="button" class="q-opt" onclick="ansQ('q-mx9',0,3,'Denial says "non-participating provider" — not "referral not on file."','')">A. Patient did not obtain a referral</button>
+    <button type="button" class="q-opt" onclick="ansQ('q-mx9',1,3,'Eligibility confirms coverage active — not whether specific provider is in-network.','')">B. Office did not verify eligibility</button>
+    <button type="button" class="q-opt" onclick="ansQ('q-mx9',2,3,'Deductible has no connection to out-of-network provider denial.','')">C. Patient\'s deductible was not verified</button>
+    <button type="button" class="q-opt" onclick="ansQ('q-mx9',3,3,'✅ CORRECT! Front desk failed to verify that the specific specialist was in-network for this HMO BEFORE scheduling. HMO plans generally do not cover out-of-network. Network verification = verify specific provider for specific plan.','Network verification: verify specific provider for specific plan BEFORE scheduling.')">D. Office failed to verify the specific specialist was in-network for this HMO before scheduling</button>
+  </div><div class="rat" id="rat-q-mx9"></div></div>
+
+  <div id="q-mx10" class="qblock"><div class="q-meta">Mixed Q10 — Complete Check <span class="q-pts">+10 pts</span></div>
+  <div class="q-text">What is the COMPLETE set of financial questions needed before estimating a patient's balance for an upcoming procedure?</div>
+  <div class="q-opts">
+    <button type="button" class="q-opt" onclick="ansQ('q-mx10',0,1,'Premium does not affect visit cost-sharing estimation.','')">A. Premium amount and plan name only</button>
+    <button type="button" class="q-opt" onclick="ansQ('q-mx10',1,1,'✅ CORRECT! Complete pre-service estimate requires: deductible remaining + coinsurance/copay + OOP max status + auth status + COB order. Each changes the estimate significantly.','Complete estimate: deductible + copay/coinsurance + OOP max + auth + COB order.')">B. Deductible remaining + coinsurance/copay + OOP max status + authorization status + COB order</button>
+    <button type="button" class="q-opt" onclick="ansQ('q-mx10',2,1,'Copay alone is not a complete estimate. Deductible status dramatically affects the balance.','')">C. Copay amount only — insurance handles everything else</button>
+    <button type="button" class="q-opt" onclick="ansQ('q-mx10',3,1,'Claim cannot be submitted before service. Use available eligibility/benefits info.','')">D. Submit the claim first and report back after EOB</button>
+  </div><div class="rat" id="rat-q-mx10"></div></div>
+
+  <button type="button" class="btn btn-sky" onclick="goTab(6)">Continue → Timed Challenge ▶</button>
+</div></div>
+
+<!-- TAB 6 TIMED CHALLENGE -->
+<div id="tab6" class="panel"><div class="page">
+  <div class="eyebrow">Exam Simulation</div><h2 class="sh">⏱️ Timed Challenge</h2>
+  <p class="sp">20 randomized questions · 40 seconds each · 10 pts per correct</p>
+
+  <div id="ch-start" style="text-align:center;padding:32px 0;">
+    <div style="font-size:4rem;margin-bottom:12px;">⏱️</div>
+    <h3 style="font-size:1.2rem;font-weight:800;margin-bottom:8px;">Ready?</h3>
+    <p style="color:var(--slate);font-size:.86rem;margin-bottom:22px;">20 questions · 40 seconds each · 200 pts possible</p>
+    <button type="button" class="btn btn-plum btn-lg" onclick="startCH()">🚀 Start Challenge</button>
+  </div>
+
+  <div id="ch-active" style="display:none;">
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:12px;background:var(--white);border-radius:var(--r);padding:14px 18px;box-shadow:var(--sh);">
+      <div style="text-align:center;"><div class="ch-timer" id="ch-timer">40</div><div style="font-size:.68rem;color:var(--slate);">seconds</div></div>
+      <div style="text-align:center;"><div style="font-size:2rem;font-weight:900;color:var(--mint);" id="ch-score-d">0</div><div style="font-size:.68rem;color:var(--slate);">points</div></div>
+      <div style="text-align:center;"><div style="font-size:2rem;font-weight:800;color:var(--sky);" id="ch-qnum">1/20</div><div style="font-size:.68rem;color:var(--slate);">question</div></div>
+    </div>
+    <div style="display:flex;gap:4px;flex-wrap:wrap;justify-content:center;margin:10px 0;" id="ch-dots"></div>
+    <div class="ch-q-box">
+      <div class="ch-cat" id="ch-cat">Category</div>
+      <div class="ch-q-text" id="ch-q">Question</div>
+      <div class="ch-opts" id="ch-opts"></div>
+      <div class="rat" id="ch-rat" style="margin-top:10px;"></div>
+    </div>
+    <button type="button" class="btn btn-sky btn-sm" id="ch-next" onclick="chNext()" style="display:none;margin-top:6px;">Next →</button>
+  </div>
+
+  <div id="ch-result" style="display:none;">
+    <div class="result-box">
+      <div style="font-size:2.5rem;margin-bottom:8px;">🏆</div>
+      <h3 style="font-size:1.15rem;font-weight:800;margin-bottom:6px;">Challenge Complete!</h3>
+      <div class="r-score" id="ch-final-pts"></div>
+      <div style="font-size:1rem;font-weight:800;margin-bottom:7px;" id="ch-grade"></div>
+      <div style="font-size:.83rem;color:var(--slate);margin-bottom:18px;" id="ch-detail"></div>
+      <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
+        <button type="button" class="btn btn-plum" onclick="startCH()">🔄 Try Again</button>
+        <button type="button" class="btn btn-rose" onclick="showMissed()">📋 Review Missed</button>
+        <button type="button" class="btn btn-mint" onclick="goTab(7);buildFinalScore()">🏆 Final Score</button>
+      </div>
+    </div>
+    <div id="ch-missed" style="display:none;margin-top:22px;"></div>
+  </div>
+</div></div>
+
+<!-- TAB 7 FINAL SCORE -->
+<div id="tab7" class="panel"><div class="page">
+  <div class="eyebrow">Final Scoreboard</div><h2 class="sh">🏆 Your Final Score</h2>
+  <p class="sp">Screenshot this screen and click the button to email it to your instructor.</p>
+  <div id="final-score-main"></div>
+  <div style="background:var(--white);border-radius:var(--r);box-shadow:var(--sh);padding:18px 20px;margin-top:20px;">
+    <div style="font-size:.82rem;font-weight:800;color:var(--ink);margin-bottom:10px;">📊 Section Breakdown</div>
+    <div id="final-bars"></div>
+  </div>
+  <div style="margin-top:20px;background:linear-gradient(135deg,#1B5E20,#1565C0,#4A148C);border-radius:var(--r);padding:22px;text-align:center;color:#fff;">
+    <div style="font-family:var(--fs);font-size:1.2rem;font-weight:900;margin-bottom:8px;">📧 Send Your Score to Your Instructor</div>
+    <p style="font-size:.84rem;color:rgba(255,255,255,.88);margin-bottom:16px;">Opens your email app. A copy goes to your email too.</p>
+    <button type="button" onclick="sendEmail()" style="background:#A5D6A7;color:#1B5E20;border:none;border-radius:10px;padding:13px 28px;font-size:.9rem;font-weight:800;cursor:pointer;font-family:var(--f);">📧 Send My Score to Instructor</button>
+    <div style="font-size:.73rem;color:rgba(255,255,255,.6);margin-top:8px;">Sends to hilaryhomaii@gmail.com with a copy to your email.</div>
+  </div>
+</div></div>
+
+<footer class="footer">
+  <b>CBCS Patient Financial Responsibility Mastery Lab — Part 2</b><br>
+  Developed and Instructed by <b>Hilary Homaii</b> · <a href="mailto:hilaryhomaii@gmail.com">hilaryhomaii@gmail.com</a>
+</footer>
+<script>
+'use strict';
+let gScore=0,gAnswered=0,gCorrect=0;
+let studentName='',studentEmail='';
+const sectionPts={pr:0,eb:0,ab:0,mx:0,ch:0};
+const sectionMax={pr:120,eb:60,ab:50,mx:100,ch:200};
+
+function notif(msg,bad){
+  const el=document.getElementById('notif');
+  el.textContent=msg;el.className='show'+(bad?' bad':'');
+  clearTimeout(el._t);el._t=setTimeout(()=>{el.className='';},2600);
+}
+function updateStats(){
+  document.getElementById('gScore').textContent=gScore;
+  document.getElementById('gCorrect').textContent=gCorrect;
+  document.getElementById('gAcc').textContent=gAnswered>0?Math.round(gCorrect/gAnswered*100)+'%':'—';
+}
+function goTab(n){
+  document.querySelectorAll('.panel').forEach((p,i)=>{p.classList.toggle('active',i===n);});
+  document.querySelectorAll('.ntab').forEach((t,i)=>{t.classList.toggle('active',i===n);});
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+function getSection(id){
+  if(['q-pr1','q-pr2','q-pr3','q-pr4','q-pr5'].includes(id))return 'pr';
+  if(['q-eb1','q-eb2','q-eb3','q-eb4'].includes(id))return 'eb';
+  if(['q-ab1','q-ab2','q-sp1','q-sp2'].includes(id))return 'ab';
+  if(['q-mx1','q-mx2','q-mx3','q-mx4','q-mx5','q-mx6','q-mx7','q-mx8','q-mx9','q-mx10'].includes(id))return 'mx';
+  return null;
+}
+function ansQ(id,chosen,correct,rat,clue){
+  const block=document.getElementById(id);
+  if(!block||block.dataset.done)return;
+  block.dataset.done='1';
+  const opts=block.querySelectorAll('.q-opt');
+  const ratEl=document.getElementById('rat-'+id);
+  const ok=(chosen===correct);
+  const correctLabel=opts[correct]?opts[correct].textContent.trim():'';
+  opts.forEach((btn,i)=>{
+    btn.disabled=true;
+    if(i===correct)btn.classList.add('opt-right');
+    else if(i===chosen&&!ok)btn.classList.add('opt-wrong');
+  });
+  gAnswered++;
+  if(ok){gScore+=10;gCorrect++;notif('+10 pts ✓');}
+  else notif('Review rationale ↓',true);
+  updateStats();
+  const sec=getSection(id);
+  if(sec&&ok)sectionPts[sec]+=10;
+  if(ratEl){
+    const ratText=(rat&&rat!=='undefined')?rat:(ok?'✅ Correct!':'Correct: '+correctLabel);
+    ratEl.classList.add('show');
+    ratEl.innerHTML=`<div class="rat-head ${ok?'rh-ok':'rh-no'}">${ok?'✅ Correct!':'📖 Here\'s Why...'}</div>`+
+      `<div class="rat-body">${ratText}`+(clue&&clue!=='undefined'?`<div class="rat-clue">💡 ${clue}</div>`:'')+`</div>`;
+  }
+}
+function tfAns(btn,result,msg){
+  const card=btn.closest('.tf-card');
+  if(!card||card.dataset.done)return;
+  card.dataset.done='1';
+  const isTrue=btn.textContent.trim().startsWith('✅');
+  const ok=(result==='yes'&&!isTrue)||(result==='no'&&isTrue)?false:true;
+  const correct=(result==='yes');
+  const userTrue=isTrue;
+  const realOk=(correct===userTrue);
+  card.querySelectorAll('.tf-btn').forEach(b=>b.disabled=true);
+  btn.classList.add(realOk?'tf-ok':'tf-no');
+  const revEl=card.querySelector('.tf-rev');
+  if(revEl){revEl.textContent=msg;revEl.classList.add('show');}
+  gAnswered++;
+  if(realOk){gScore+=5;gCorrect++;sectionPts['pr']+=5;notif('+5 pts ✓');}
+  else notif('Review below ↓',true);
+  updateStats();
+}
+function chkEntry(){
+  const n=document.getElementById('sname').value.trim();
+  const e=document.getElementById('semail').value.trim();
+  const m=document.getElementById('entry-msg');
+  if(n&&e){m.textContent='✅ Ready — '+n;m.style.color='var(--mint)';}
+  else{m.textContent='Enter your name and email to continue.';m.style.color='var(--slate)';}
+}
+function saveInfo(){
+  const n=document.getElementById('sname').value.trim();
+  const e=document.getElementById('semail').value.trim();
+  if(!n){alert('Please enter your full name.');return;}
+  if(!e){alert('Please enter your email address.');return;}
+  studentName=n;studentEmail=e;
+  notif('✅ Info saved!');
+  setTimeout(()=>goTab(2),600);
+}
+const POOL=[
+  {q:"A patient's plan: $30 copay for office visits, 20% coinsurance after deductible. Deductible fully met. Today is a procedure, allowed amount $500. Patient owes?",o:["$30 copay","$100 — 20% coinsurance","$500 — full allowed","$30 + $100"],c:1,cat:"Patient $",r:"Deductible met → coinsurance applies to procedures. 20% × $500 = $100."},
+  {q:"Medicaid is the payer of:",o:["First resort","Last resort","Second resort","It depends"],c:1,cat:"COB",r:"Medicaid is ALWAYS the payer of last resort. All other insurance is billed first."},
+  {q:"Child covered by both parents. Mom's birthday: July 14. Dad's: April 3. Primary?",o:["Mom — mothers always primary","Dad — April (month 4) before July (month 7)","Both co-primary","Plan in effect longer"],c:1,cat:"Birthday Rule",r:"April (month 4) before July (month 7). Dad is primary."},
+  {q:"An ABN must be issued:",o:["After service if Medicare denies","Before the service is rendered","Only when patient asks","After EOB received"],c:1,cat:"ABN",r:"ABN must be issued BEFORE the service so the patient can decide whether to proceed knowing they may be financially responsible."},
+  {q:"Once patient meets their OOP maximum, they owe for covered in-network services:",o:["Standard copay still applies","20% coinsurance still applies","$0 — insurance pays 100%","Deductible starts again"],c:2,cat:"Patient $",r:"OOP max met = insurance pays 100% of covered in-network services. Patient owes $0."},
+  {q:"A copay differs from coinsurance because a copay is:",o:["A percentage of allowed amount","A fixed dollar amount per visit","Applied before the deductible","Same as the deductible"],c:1,cat:"Patient $",r:"Copay = FIXED dollar (e.g., $30/visit). Coinsurance = PERCENTAGE of allowed amount after deductible."},
+  {q:"70-year-old actively employed at a company with 40 employees. Medicare and employer plan active. Which is primary?",o:["Medicare — patient over 65","Employer group plan — MSP rules apply","Both co-primary","Whichever obtained first"],c:1,cat:"MSP",r:"MSP rules: actively working + employer group 20+ employees = employer plan PRIMARY, Medicare secondary."},
+  {q:"Office bills secondary before receiving primary EOB. What happens?",o:["Secondary pays first","Secondary denies — COB order not followed","Both split cost","Patient pays difference"],c:1,cat:"COB",r:"Secondary needs primary EOB to calculate its portion. Billing out of COB order = secondary denial."},
+  {q:"Patient: $1,200 deductible, $1,000 met. Allowed $500. After deductible: 25% coinsurance. Owes?",o:["$500 full amount","$125 — 25% of $500","$200 deductible + $75 coinsurance = $275","$1,200 deductible resets"],c:2,cat:"Patient $",r:"Remaining deductible = $200. Pay $200 deductible. Remaining = $300. Coinsurance = 25% × $300 = $75. Total = $275."},
+  {q:"Coverage active. Claim denied: 'provider not in network.' Classification?",o:["Eligibility issue","Benefits issue","Authorization issue","COB issue"],c:1,cat:"Classify",r:"Eligibility = is patient covered? Benefits = what does coverage include? Out-of-network = benefits issue."},
+  {q:"Dual-eligible (Medicare + Medicaid). After Medicare pays, next step?",o:["Bill patient immediately","Write off balance","Submit to Medicaid with Medicare EOB","Resubmit to Medicare"],c:2,cat:"COB",r:"Dual-eligible: Medicare → EOB → Medicaid. Do not bill patient before Medicaid adjudicates."},
+  {q:"ABN is NOT required when:",o:["Medicare might deny for medical necessity","Service exceeds frequency limits","Service categorically excluded from Medicare","Service requires prior auth"],c:2,cat:"ABN",r:"ABN is for services Medicare might deny. Categorically excluded services can be billed directly without ABN."},
+  {q:"Stop-loss maximum BEST describes:",o:["Point deductible resets","Maximum insurer pays for single claim","Annual ceiling on patient cost-sharing — then insurance pays 100%","Provider maximum charge"],c:2,cat:"Patient $",r:"Stop-loss = OOP max = annual ceiling on patient cost-sharing. Once reached, insurance pays 100%."},
+  {q:"Dad: November 20. Mom: November 20 (same day, different year). Primary for child?",o:["Dad — older parent","Mom — mothers always primary","Plan in effect longer — same birthday tiebreaker","Both co-primary"],c:2,cat:"Birthday Rule",r:"Same month AND day = birthday rule cannot determine primary. Tiebreaker = plan in effect longer."},
+  {q:"Patient asks exact cost before surgery. Claim not yet submitted. Best response?",o:["Give precise exact number","Refuse to discuss finances","Estimate based on known plan info; explain exact depends on adjudication","Tell patient they owe nothing"],c:2,cat:"Counseling",r:"Honest estimate + explain adjudication dependency = correct patient counseling. Prevents surprise bills."},
+  {q:"Patient pays $400/month premium but still owes $50 copay. Explanation?",o:["Premium includes visit costs — copay is duplicate","Premium maintains coverage; copay/cost-sharing separate and still owed","Higher premiums eliminate copays","Office billing incorrectly"],c:1,cat:"Patient $",r:"Premium = cost of maintaining coverage. Copay/deductible/coinsurance = separate cost-sharing at time of service."},
+  {q:"Uninsured patient arrives. Best front desk approach?",o:["Refuse service immediately","Render service, send bill later","Explain self-pay policy, estimate cost, collect at service, offer financial assistance","Apply standard copay and bill rest"],c:2,cat:"Self-Pay",r:"Self-pay: explain policy + estimate + collect at time of service + offer financial assistance info."},
+  {q:"Child covered only under Mom's plan — Dad has no insurance. Primary?",o:["Mom — only coverage, birthday rule does not apply","Dad — fathers always primary","Both co-primary","Medicaid automatically"],c:0,cat:"Birthday Rule",r:"Birthday rule only applies when child is covered under BOTH parents' plans. One plan = that plan is primary by default."},
+  {q:"Medicare + active large employer plan (30 employees). Actively working. Medicare is:",o:["Primary — always","Secondary — employer plan primary while actively working","Co-primary — split","Tertiary — behind COBRA"],c:1,cat:"MSP",r:"MSP: active employee + employer group 20+ employees = employer plan primary, Medicare SECONDARY."},
+  {q:"Deductible met. 20% coinsurance applies. OOP max also met. Patient owes for covered service?",o:["20% coinsurance","Full allowed amount","$0 — OOP max met, insurance pays 100%","Standard copay"],c:2,cat:"Patient $",r:"OOP max met = insurance pays 100%. Even with coinsurance structure, OOP max overrides — patient owes $0."},
+];
+let chQs=[],chIdx=0,chScore=0,chCorrect=0,chMissed=[],chTimer=null,chTime=40;
+function startCH(){
+  document.getElementById('ch-start').style.display='none';
+  document.getElementById('ch-result').style.display='none';
+  document.getElementById('ch-active').style.display='block';
+  chQs=[...POOL].sort(()=>Math.random()-.5);
+  chIdx=0;chScore=0;chCorrect=0;chMissed=[];
+  document.getElementById('ch-dots').innerHTML=chQs.map((_,i)=>`<div class="dot" id="dot-${i}"></div>`).join('');
+  loadQ();
+}
+function loadQ(){
+  const q=chQs[chIdx];
+  document.getElementById('ch-qnum').textContent=`${chIdx+1}/20`;
+  document.getElementById('ch-cat').textContent=q.cat;
+  document.getElementById('ch-q').textContent=q.q;
+  const ratEl=document.getElementById('ch-rat');
+  ratEl.className='rat';ratEl.innerHTML='';
+  document.getElementById('ch-next').style.display='none';
+  document.getElementById('ch-opts').innerHTML=q.o.map((opt,i)=>
+    `<button type="button" class="ch-opt" onclick="chAns(${i})">${String.fromCharCode(65+i)}. ${opt}</button>`
+  ).join('');
+  document.querySelectorAll('.dot').forEach((d,i)=>{
+    d.className='dot'+(i<chIdx?(chMissed.some(m=>m===chQs[i])?' d-no':' d-ok'):i===chIdx?' d-cur':'');
+  });
+  clearInterval(chTimer);chTime=40;
+  const t=document.getElementById('ch-timer');
+  t.textContent=40;t.classList.remove('urgent');
+  chTimer=setInterval(()=>{
+    chTime--;t.textContent=chTime;
+    if(chTime<=10)t.classList.add('urgent');
+    if(chTime<=0){clearInterval(chTimer);chAns(-1);}
+  },1000);
+}
+function chAns(chosen){
+  clearInterval(chTimer);
+  const q=chQs[chIdx];
+  const btns=document.getElementById('ch-opts').querySelectorAll('.ch-opt');
+  btns.forEach((b,i)=>{b.disabled=true;if(i===q.c)b.classList.add('ch-ok');else if(i===chosen&&chosen!==q.c)b.classList.add('ch-no');});
+  const ok=(chosen===q.c);
+  if(ok){chScore+=10;chCorrect++;gScore+=10;gCorrect++;sectionPts.ch+=10;}
+  else chMissed.push(q);
+  gAnswered++;
+  document.getElementById('ch-score-d').textContent=chScore;
+  updateStats();
+  const dot=document.getElementById('dot-'+chIdx);
+  if(dot)dot.className='dot '+(ok?'d-ok':'d-no');
+  const ratEl=document.getElementById('ch-rat');
+  ratEl.classList.add('show');
+  ratEl.innerHTML=`<div class="rat-head ${ok?'rh-ok':'rh-no'}">${ok?'✅ Correct!':(chosen<0?'⏰ Time Up!':'❌ Incorrect')}</div><div class="rat-body">${q.r}</div>`;
+  document.getElementById('ch-next').style.display='inline-block';
+}
+function chNext(){chIdx++;if(chIdx>=chQs.length)endCH();else loadQ();}
+function endCH(){
+  document.getElementById('ch-active').style.display='none';
+  document.getElementById('ch-result').style.display='block';
+  const pct=Math.round(chCorrect/chQs.length*100);
+  const el=document.getElementById('ch-final-pts');
+  el.textContent=chScore+' pts';
+  el.className='r-score '+(pct>=80?'rg-a':pct>=60?'rg-b':'rg-c');
+  let g,gc;
+  if(pct>=90){g='⭐ Excellent — Exam Ready!';gc='rg-a';}
+  else if(pct>=75){g='📚 Strong — Review Weak Areas';gc='rg-b';}
+  else{g='💪 Keep Studying — Retake for Mastery';gc='rg-c';}
+  document.getElementById('ch-grade').innerHTML=`<span class="${gc}">${g}</span>`;
+  document.getElementById('ch-detail').textContent=`${chCorrect}/20 correct (${pct}%)`;
+}
+function showMissed(){
+  const d=document.getElementById('ch-missed');
+  if(!chMissed.length){d.innerHTML='<p style="color:var(--mint);font-weight:800;text-align:center;padding:16px;">🎉 No missed questions!</p>';d.style.display='block';return;}
+  d.style.display='block';
+  d.innerHTML='<h3 style="color:var(--rose);font-size:.9rem;font-weight:800;margin-bottom:12px;">📋 Review Missed</h3>'+
+    chMissed.map(q=>`<div style="background:var(--white);border-radius:var(--r);padding:13px 15px;margin-bottom:10px;border-left:4px solid var(--rose);box-shadow:var(--sh);">
+      <div style="font-size:.68rem;font-weight:800;color:var(--rose);text-transform:uppercase;margin-bottom:3px;">${q.cat}</div>
+      <div style="font-size:.84rem;font-weight:700;color:var(--ink);margin-bottom:6px;line-height:1.4;">${q.q}</div>
+      <div style="font-size:.78rem;background:var(--mint-l);border-radius:var(--rs);padding:5px 10px;color:var(--mint);font-weight:800;margin-bottom:5px;">✅ ${q.o[q.c]}</div>
+      <div style="font-size:.76rem;color:var(--slate);line-height:1.55;">${q.r}</div>
+    </div>`).join('');
+}
+function buildFinalScore(){
+  const maxPts=Object.values(sectionMax).reduce((a,b)=>a+b,0);
+  const pct=Math.round(gScore/maxPts*100);
+  let grade;
+  if(pct>=90)grade='⭐ Outstanding — Exam Ready';
+  else if(pct>=75)grade='📚 Strong — Review Weak Areas';
+  else if(pct>=60)grade='📖 Developing — Study Key Concepts';
+  else grade='💪 Needs Review — Retake After Study';
+  const name=studentName||'(Name not entered)';
+  const email=studentEmail||'(Email not entered)';
+  document.getElementById('final-score-main').innerHTML=`
+    <div class="scoreboard">
+      <div style="font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.14em;opacity:.7;margin-bottom:6px;">PART 2 FINAL SCORE</div>
+      <div style="font-size:1rem;opacity:.9;">${name}</div>
+      <div style="font-size:.82rem;opacity:.72;margin-bottom:6px;">${email}</div>
+      <div class="score-big">${gScore} <span style="font-size:1.5rem;opacity:.6;">/ ${maxPts}</span></div>
+      <div style="font-size:1rem;font-weight:800;color:#A5D6A7;margin-bottom:6px;">${grade}</div>
+      <div style="font-size:.82rem;opacity:.8;margin-bottom:14px;">${pct}% · ${gCorrect}/${gAnswered} correct</div>
+      <div class="score-detail">
+        <div class="sd-item"><div class="sd-val">${sectionPts.pr}</div><div class="sd-lbl">Cost-Sharing</div></div>
+        <div class="sd-item"><div class="sd-val">${sectionPts.eb}</div><div class="sd-lbl">Est. Balance</div></div>
+        <div class="sd-item"><div class="sd-val">${sectionPts.ab}</div><div class="sd-lbl">ABN &amp; Self-Pay</div></div>
+        <div class="sd-item"><div class="sd-val">${sectionPts.mx}</div><div class="sd-lbl">Mixed Challenge</div></div>
+        <div class="sd-item"><div class="sd-val">${sectionPts.ch}</div><div class="sd-lbl">Timed Challenge</div></div>
+      </div>
+      <div style="background:rgba(255,255,255,.12);border-radius:var(--rs);padding:10px 16px;margin-top:16px;font-size:.79rem;opacity:.88;">
+        Developed and Instructed by <strong>Hilary Homaii</strong><br>hilaryhomaii@gmail.com
+      </div>
+    </div>`;
+  const labels={pr:'Cost-Sharing Terms',eb:'Estimate the Balance',ab:'ABN & Self-Pay',mx:'Mixed Challenge',ch:'Timed Challenge'};
+  document.getElementById('final-bars').innerHTML=Object.keys(sectionMax).map(k=>{
+    const p=Math.round(sectionPts[k]/sectionMax[k]*100);
+    return `<div class="sp-row"><span class="sp-lbl">${labels[k]}</span><div class="sp-bar"><div class="sp-fill" style="width:${p}%"></div></div><span class="sp-pct">${p}%</span></div>`;
+  }).join('');
+}
+function sendEmail(){
+  const maxPts=Object.values(sectionMax).reduce((a,b)=>a+b,0);
+  const pct=Math.round(gScore/maxPts*100);
+  const name=studentName||'(Name not provided)';
+  const semail=studentEmail||'';
+  const subject=encodeURIComponent('CBCS Patient Responsibility Part 2 Score — '+name);
+  const body=encodeURIComponent(
+    'CBCS Patient Financial Responsibility — Part 2 Results\n'+'='.repeat(50)+'\n'+
+    'Student: '+name+'\nEmail: '+(semail||'not provided')+'\n\n'+
+    'TOTAL: '+gScore+' / '+maxPts+' ('+pct+'%)\n'+
+    'Correct: '+gCorrect+' / '+gAnswered+'\n\n'+
+    'Cost-Sharing: '+sectionPts.pr+'/'+sectionMax.pr+'\n'+
+    'Estimate Balance: '+sectionPts.eb+'/'+sectionMax.eb+'\n'+
+    'ABN & Self-Pay: '+sectionPts.ab+'/'+sectionMax.ab+'\n'+
+    'Mixed Challenge: '+sectionPts.mx+'/'+sectionMax.mx+'\n'+
+    'Timed Challenge: '+sectionPts.ch+'/'+sectionMax.ch+'\n\n'+
+    'Developed and Instructed by Hilary Homaii\nhilaryhomaii@gmail.com'
+  );
+  const cc=semail?encodeURIComponent(semail):'';
+  const mailto='mailto:hilaryhomaii@gmail.com'+(cc?'?cc='+cc+'&':'?')+'subject='+subject+'&body='+body;
+  const a=document.createElement('a');
+  a.href=mailto;a.target='_blank';a.rel='noopener';
+  document.body.appendChild(a);a.click();document.body.removeChild(a);
+}
+updateStats();
+</script>
+</body>
+</html>
